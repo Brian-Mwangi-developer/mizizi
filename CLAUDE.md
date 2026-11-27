@@ -23,7 +23,7 @@ A platform that lets Kenyan coffee cooperatives record what each farmer delivers
 **Stack:**
 - **Next.js** for the web app. No separate backend server: data access is Next.js server actions and route handlers.
 - **Drizzle ORM on PostgreSQL**, run locally in Docker (`web/docker-compose.yml`). `pnpm setup:local` generates env files, starts Postgres, pushes the schema and seeds sample data.
-- **shadcn/ui** components (base-vega style, as in the Qloo web app), **sonner** toasts for feedback, **motion** on the landing page only.
+- **shadcn/ui** components (base-nova style, on Base UI), **sonner** toasts for feedback, **motion** on the landing page only.
 - **Better Auth** for authentication (sign-in, sessions, organisation accounts and roles, SMS/phone verification, two-factor for payout approvers). Use Better Auth's built-in features and plugins rather than custom auth; check the current Better Auth docs for exact plugin names and APIs before writing auth code.
 
 **Who uses it: cooperatives and licensed exporters.** The product is built for (1) cooperatives, who record deliveries, pool and track lots, and pay members, and (2) licensed exporters/dealers, who get the exact, direct evidence an EU operator needs for the EUDR Due Diligence Statement. **Farmers do not log in or use the app.** They are data subjects: the cooperative records their deliveries, plots and consent on their behalf, and farmers receive SMS receipts and printed or SMS statements from their cooperative. EU importers do not get accounts; they receive the exporter's evidence pack (GeoJSON + supplier list) as a download or share link.
