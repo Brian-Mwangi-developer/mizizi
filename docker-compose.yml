@@ -1,0 +1,23 @@
+# Local Postgres for Mizizi. Started by `pnpm setup:local` (or `pnpm db:up`).
+# Credentials come from .env.local, which scripts/setup-env.mjs generates.
+services:
+  db:
+    image: postgres:17.6-alpine
+    container_name: mizizi-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "${POSTGRES_PORT:-5442}:5432"
+    volumes:
+      - mizizi-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  mizizi-pgdata:
