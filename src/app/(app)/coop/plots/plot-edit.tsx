@@ -55,7 +55,7 @@ export function PlotEditButton({ plot }: { plot: P }) {
             <Field>
               <FieldLabel>Deforestation check</FieldLabel>
               <Select value={status} onValueChange={(v) => setStatus(v as P["checkStatus"])} items={LABEL}>
-                <SelectTrigger className="h-10 w-full">
+                <SelectTrigger className="h-10 w-full data-[size=default]:h-10">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

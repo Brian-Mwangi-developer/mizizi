@@ -9,7 +9,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { kes, kg } from "@/lib/format";
 
-type Row = { id: string; name: string; memberNo: string; factory: string; consent: boolean; plots: number; unmapped: number; recheck: number; kg: number; lastPaid: number | null };
+type Row = { id: string; name: string; memberNo: string; factory: string; consent: boolean; plots: number; unmapped: number; recheck: number; unchecked: number; kg: number; lastPaid: number | null };
 
 export function MembersTable({ rows }: { rows: Row[] }) {
   const [q, setQ] = useState("");
@@ -56,7 +56,7 @@ export function MembersTable({ rows }: { rows: Row[] }) {
                 </TableCell>
                 <TableCell><Id className="text-muted-foreground">{r.memberNo}</Id></TableCell>
                 <TableCell className="text-muted-foreground">{r.factory}</TableCell>
-                <TableCell>{r.unmapped ? <Status tone="err" plain>{r.unmapped} not mapped</Status> : r.recheck ? <Status tone="warn" plain>{r.plots} · re-check</Status> : <Status tone="ok" plain>{r.plots} verified</Status>}</TableCell>
+                <TableCell>{r.unmapped ? <Status tone="err" plain>{r.unmapped} not mapped</Status> : r.recheck ? <Status tone="warn" plain>{r.plots} · re-check</Status> : r.unchecked ? <Status tone="warn" plain>{r.unchecked} not checked</Status> : <Status tone="ok" plain>{r.plots} verified</Status>}</TableCell>
                 <TableCell>{r.consent ? <Status tone="ok">Signed</Status> : <Status tone="warn">Pending</Status>}</TableCell>
                 <TableCell className="text-right tabular">{kg(r.kg)}</TableCell>
                 <TableCell className="pr-5 text-right tabular text-muted-foreground">{r.lastPaid != null ? kes(r.lastPaid) : "–"}</TableCell>

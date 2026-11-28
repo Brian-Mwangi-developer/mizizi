@@ -2,7 +2,7 @@
 
 import { Check, Send } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Status } from "@/components/app/parts";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
@@ -13,10 +13,11 @@ import { approvePayoutAction, sendPayoutAction } from "@/lib/actions/coop";
 export function PayoutActions({ runId, status, iApproved, approvals, needed }: { runId: string; status: string; iApproved: boolean; approvals: number; needed: number }) {
   const router = useRouter();
   const [pending, start] = useTransition();
+  const [open, setOpen] = useState(false);
   if (status === "paid") return <Status tone="ok">Paid</Status>;
   if (status === "approved")
     return (
-      <AlertDialog>
+      <AlertDialog open={open} onOpenChange={(o) => !pending && setOpen(o)}>
         <AlertDialogTrigger render={<Button className="h-10 px-4" disabled={pending} />}>
           {pending ? <Spinner /> : <Send />} Send by M-Pesa
         </AlertDialogTrigger>
@@ -26,18 +27,21 @@ export function PayoutActions({ runId, status, iApproved, approvals, needed }: {
             <AlertDialogDescription>Every member is paid by M-Pesa and gets an SMS statement. M-Pesa isn&apos;t connected in this build, so payments run in sandbox mode with sandbox references.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={pending}>Cancel</AlertDialogCancel>
             <AlertDialogAction
+              disabled={pending}
               onClick={() =>
                 start(async () => {
                   const r = await sendPayoutAction(runId);
                   if (!r.ok) return void toast.error(r.error);
+                  setOpen(false);
                   toast.success(`Paid ${r.sent} members (sandbox)`, { description: r.held ? `${r.held} held for a number check. SMS statements are in the outbox.` : "SMS statements are in the outbox." });
                   router.refresh();
                 })
               }
             >
-              Send payout
+              {pending ? <Spinner /> : null}
+              {pending ? "Sending" : "Send payout"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

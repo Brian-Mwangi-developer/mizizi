@@ -10,6 +10,7 @@ import { date, dateTime, day, kes, kg } from "@/lib/format";
 import { canManageLots } from "@/lib/roles";
 import { requireOrg } from "@/lib/session";
 import { PlotEditButton } from "../../plots/plot-edit";
+import { AddPlotDialog } from "../setup-dialogs";
 import { ConsentSwitch } from "./consent-switch";
 
 export const metadata: Metadata = { title: "Member" };
@@ -60,7 +61,7 @@ async function Member({ params }: { params: Promise<{ id: string }> }) {
       </div>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
         <PlotMap plots={m.plots.map((p) => ({ id: p.id, code: p.code, lat: p.lat, lon: p.lon, polygon: p.polygon, status: p.geometryType === "none" ? "unchecked" : p.checkStatus, highlight: true }))} height={300} caption="plots" />
-        <Panel title="Plots" flush>
+        <Panel title="Plots" action={manager ? <AddPlotDialog farmerId={f.id} /> : null} flush>
           <ul className="divide-y">
             {m.plots.map((p) => (
               <li key={p.id} className="flex items-center gap-3 px-5 py-3">
@@ -68,7 +69,7 @@ async function Member({ params }: { params: Promise<{ id: string }> }) {
                   <Id className="font-semibold">{p.code}</Id>
                   <span className="block text-[13px] text-muted-foreground">{p.name} · {p.areaHa} ha · {p.geometryType === "none" ? "no location" : p.geometryType}</span>
                 </span>
-                {p.geometryType === "none" ? <Status tone="err">Not mapped</Status> : p.checkStatus === "clear" ? <Status tone="ok">Clear</Status> : <Status tone="warn">Re-check</Status>}
+                {p.geometryType === "none" ? <Status tone="err">Not mapped</Status> : p.checkStatus === "clear" ? <Status tone="ok">Clear</Status> : p.checkStatus === "unchecked" ? <Status tone="neutral">Not checked</Status> : <Status tone="warn">Re-check</Status>}
                 {manager ? <PlotEditButton plot={{ id: p.id, code: p.code, lat: p.lat, lon: p.lon, areaHa: p.areaHa, geometryType: p.geometryType, checkStatus: p.checkStatus }} /> : null}
               </li>
             ))}

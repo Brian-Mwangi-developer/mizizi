@@ -14,7 +14,7 @@ import { checkParchmentToClean } from "@/lib/lineage";
 import { canManageLots } from "@/lib/roles";
 import { requireOrg } from "@/lib/session";
 import { cn } from "cn";
-import { OutturnForm, SaleDialog, WeighForm } from "./lot-forms";
+import { OutturnForm, PrepareRunDialog, SaleDialog, WeighForm } from "./lot-forms";
 
 export const metadata: Metadata = { title: "Lot" };
 export const instant = false;
@@ -38,9 +38,10 @@ async function Lot({ params }: { params: Promise<{ id: string }> }) {
   const manager = canManageLots(ctx.role);
   const stageIdx = { collecting: 0, drying: 1, at_mill: 2, milled: 3, sold: 4 }[s.status] + (d.payout?.status === "paid" ? 1 : 0);
   const clean = d.graded.reduce((a, g) => a + g.kgClean, 0);
-  const pc = d.lot.parchmentKg ? checkParchmentToClean(d.lot.parchmentKg, clean) : null;
+  const pc = d.lot.parchmentKg && clean > 0 ? checkParchmentToClean(d.lot.parchmentKg, clean) : null;
   const buyers = d.graded.length ? await exporters() : [];
   const totalKg = d.contributors.reduce((a, c) => a + c.kg, 0);
+  const unsoldKg = d.graded.reduce((a, g) => a + Math.max(0, g.kgClean - d.sales.filter((x) => x.gradedLotId === g.id).reduce((b, x) => b + x.kgClean, 0)), 0);
 
   return (
     <div className="space-y-6">
@@ -177,6 +178,16 @@ async function Lot({ params }: { params: Promise<{ id: string }> }) {
               <Wallet className="size-4" /> Payout run {d.payout.code} · {d.payout.status === "paid" ? "paid" : d.payout.status === "approved" ? "approved, ready to send" : "waiting for approval"}
               <ArrowRight className="ml-auto size-4" />
             </Link>
+          ) : d.sales.length ? (
+            <div className="flex flex-wrap items-center gap-3 border-t px-5 py-3.5">
+              <Wallet className="size-4 text-muted-foreground" />
+              {unsoldKg > 0.01 ? (
+                <span className="flex-1 text-sm text-muted-foreground">Payout run: sell every grade first so members are paid once for the whole lot · {kg(unsoldKg)} still unsold.</span>
+              ) : (
+                <span className="flex-1 text-sm text-muted-foreground">Every grade is sold. Prepare the payout run for committee approval.</span>
+              )}
+              {manager && unsoldKg <= 0.01 ? <PrepareRunDialog lotId={d.lot.id} lotCode={d.lot.code} saleValueUsd={d.sales.reduce((a, x) => a + x.kgClean * x.priceUsdPerKg, 0)} members={d.contributors.length} /> : null}
+            </div>
           ) : null}
         </Panel>
       ) : null}

@@ -117,7 +117,8 @@ export async function coopOverview(orgId: string) {
     .from(payoutRun)
     .where(and(eq(payoutRun.orgId, orgId), eq(payoutRun.status, "awaiting_approval")));
   const lots = await lotSummaries(orgId);
-  return { season, week, monthly, linked, plots, avgDays, waiting, lots };
+  const [setup] = await db.select({ factories: sql<number>`(select count(*) from factory f where f.org_id = ${orgId})::int`, members: sql<number>`(select count(*) from farmer m where m.org_id = ${orgId})::int` }).from(sql`(select 1) as one`);
+  return { season, week, monthly, linked, plots, avgDays, waiting, lots, setup };
 }
 
 /** Members with their plots' mapping status, consent and this season's kg. */
@@ -134,6 +135,7 @@ export async function memberList(orgId: string) {
       plots: sql<number>`(select count(*) from plot p where p.farmer_id = "farmer"."id")::int`,
       unmapped: sql<number>`(select count(*) from plot p where p.farmer_id = "farmer"."id" and p.geometry_type = 'none')::int`,
       recheck: sql<number>`(select count(*) from plot p where p.farmer_id = "farmer"."id" and p.check_status = 'recheck')::int`,
+      unchecked: sql<number>`(select count(*) from plot p where p.farmer_id = "farmer"."id" and p.geometry_type <> 'none' and p.check_status in ('unchecked', 'flagged'))::int`,
       kg: sql<number>`(select coalesce(sum(kg_cherry),0) from delivery d where d.farmer_id = "farmer"."id")::float`,
       lastPaid: sql<number | null>`(select pl.net_kes from payout_line pl join payout_run pr on pr.id = pl.run_id where pl.farmer_id = "farmer"."id" and pr.status = 'paid' order by pr.paid_at desc limit 1)::float`,
     })
@@ -274,4 +276,18 @@ export async function memberDetail(orgId: string, farmerId: string) {
     db.select({ l: payoutLine, run: payoutRun, lotCode: parchmentLot.code }).from(payoutLine).innerJoin(payoutRun, eq(payoutRun.id, payoutLine.runId)).innerJoin(parchmentLot, eq(parchmentLot.id, payoutRun.parchmentLotId)).where(eq(payoutLine.farmerId, farmerId)).orderBy(desc(payoutRun.createdAt)),
   ]);
   return { ...f, plots, deliveries, payouts };
+}
+
+/** The next member number in the cooperative's series, e.g. GK-04128. A new cooperative starts at 00001 with its initials. */
+export async function suggestMemberNo(orgId: string, orgName: string) {
+  const [last] = await db
+    .select({ prefix: sql<string>`substring(${farmer.memberNo} from '^([A-Z]+)-')`, n: sql<number>`max(substring(${farmer.memberNo} from '-([0-9]+)$')::int)`, width: sql<number>`max(length(substring(${farmer.memberNo} from '-([0-9]+)$')))` })
+    .from(farmer)
+    .where(eq(farmer.orgId, orgId))
+    .groupBy(sql`1`)
+    .orderBy(desc(sql`count(*)`))
+    .limit(1);
+  if (last?.prefix) return `${last.prefix}-${String((last.n ?? 0) + 1).padStart(last.width ?? 5, "0")}`;
+  const initials = orgName.split(/\s+/).filter((w) => /^[A-Za-z]/.test(w) && !/^(the|of|and)$/i.test(w)).slice(0, 2).map((w) => w[0].toUpperCase()).join("") || "M";
+  return `${initials}-00001`;
 }

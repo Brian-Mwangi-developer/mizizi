@@ -10,6 +10,8 @@ Coffee traceability for Kenyan cooperatives and licensed exporters.
 
 - **Domain brief (read before changing anything):** [`CLAUDE.md`](CLAUDE.md)
 - **Design walkthrough with every screen:** [`docs/DESIGN.md`](docs/DESIGN.md)
+- **Working with an AI agent? Start here:** [`docs/AGENT_GUIDE.md`](docs/AGENT_GUIDE.md) (rules, code map, known gaps)
+- **Click-by-click user flows (the expected behaviour):** [`docs/USER_FLOWS.md`](docs/USER_FLOWS.md)
 
 ## Run it locally
 

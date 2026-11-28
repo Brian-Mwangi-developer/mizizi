@@ -138,7 +138,7 @@ export function ApplyForm() {
               <Field>
                 <FieldLabel>County</FieldLabel>
                 <Select value={f.county} onValueChange={(v) => set("county", String(v))}>
-                  <SelectTrigger className="h-11 w-full">
+                  <SelectTrigger className="h-11 w-full data-[size=default]:h-11">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -154,7 +154,7 @@ export function ApplyForm() {
             <Field>
               <FieldLabel>Coffee Act licence</FieldLabel>
               <Select value={f.licenceType} onValueChange={(v) => set("licenceType", String(v))}>
-                <SelectTrigger className="h-11 w-full">
+                <SelectTrigger className="h-11 w-full data-[size=default]:h-11">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -205,11 +205,11 @@ export function ApplyForm() {
             </Button>
           ) : null}
           {step < 3 ? (
-            <Button type="button" className="h-11 flex-1" onClick={next}>
+            <Button key="continue" type="button" className="h-11 flex-1" onClick={next}>
               Continue
             </Button>
           ) : (
-            <Button type="submit" className="h-11 flex-1" disabled={pending}>
+            <Button key="submit" type="submit" className="h-11 flex-1" disabled={pending}>
               {pending ? <Spinner /> : null}
               {pending ? "Submitting" : "Submit application"}
             </Button>

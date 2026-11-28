@@ -218,7 +218,7 @@ export function RecordForm() {
                       {p.name} · {p.areaHa} ha
                     </span>
                     <span className="mt-2 block">
-                      {p.geometryType === "none" ? <Status tone="warn">Not mapped</Status> : p.checkStatus === "clear" ? <Status tone="ok">Verified</Status> : <Status tone="warn">Re-check due</Status>}
+                      {p.geometryType === "none" ? <Status tone="warn">Not mapped</Status> : p.checkStatus === "clear" ? <Status tone="ok">Verified</Status> : p.checkStatus === "unchecked" ? <Status tone="neutral">Not checked</Status> : <Status tone="warn">Re-check due</Status>}
                     </span>
                   </button>
                 );

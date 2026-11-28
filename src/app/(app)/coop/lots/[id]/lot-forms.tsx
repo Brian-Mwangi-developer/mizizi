@@ -10,7 +10,7 @@ import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
-import { enterOutturnAction, recordSaleAction, weighParchmentAction } from "@/lib/actions/coop";
+import { enterOutturnAction, preparePayoutAction, recordSaleAction, weighParchmentAction } from "@/lib/actions/coop";
 
 const today = () => new Date(Date.now() + 3 * 3600_000).toISOString().slice(0, 10);
 
@@ -147,7 +147,7 @@ export function SaleDialog({ graded, buyers }: { graded: { id: string; code: str
               <Field>
                 <FieldLabel>Graded lot</FieldLabel>
                 <Select value={gradedId} onValueChange={(v) => setGradedId(String(v))} items={open0.map((g) => ({ value: g.id, label: g.code }))}>
-                  <SelectTrigger className="h-10 w-full font-mono">
+                  <SelectTrigger className="h-10 w-full data-[size=default]:h-10 font-mono">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -163,7 +163,7 @@ export function SaleDialog({ graded, buyers }: { graded: { id: string; code: str
               <Field>
                 <FieldLabel>Channel</FieldLabel>
                 <Select value={channel} onValueChange={(v) => setChannel(v as "nce" | "direct")} items={[{ value: "nce", label: "NCE auction" }, { value: "direct", label: "Direct sale" }]}>
-                  <SelectTrigger className="h-10 w-full">
+                  <SelectTrigger className="h-10 w-full data-[size=default]:h-10">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -176,7 +176,7 @@ export function SaleDialog({ graded, buyers }: { graded: { id: string; code: str
             <Field>
               <FieldLabel>Buyer (licensed dealer)</FieldLabel>
               <Select value={buyer} onValueChange={(v) => setBuyer(String(v))} items={[...buyers.map((b) => ({ value: b.id, label: `${b.name} · on Mizizi` })), { value: "other", label: "Another buyer" }]}>
-                <SelectTrigger className="h-10 w-full">
+                <SelectTrigger className="h-10 w-full data-[size=default]:h-10">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -215,6 +215,78 @@ export function SaleDialog({ graded, buyers }: { graded: { id: string; code: str
             <Button type="submit" disabled={pending}>
               {pending ? <Spinner /> : null}
               Record sale
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** Prepare the payout run once every grade is sold. Sends nothing: the committee approves first. */
+export function PrepareRunDialog({ lotId, lotCode, saleValueUsd, members }: { lotId: string; lotCode: string; saleValueUsd: number; members: number }) {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [pending, start] = useTransition();
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger render={<Button size="sm" className="h-8" />}>
+        <Plus /> Prepare payout run
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-lg">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            const fd = new FormData(e.currentTarget);
+            const n = (k: string) => Number(String(fd.get(k) ?? "").trim());
+            start(async () => {
+              const r = await preparePayoutAction({ lotId, usdToKes: n("fx"), millingMarketingPct: n("milling"), levyPct: n("levy"), premiumUsdPerKg: n("premium"), premiumFarmerSharePct: n("share") });
+              if (!r.ok) return void toast.error(r.error);
+              toast.success(`Payout run ${r.code} prepared`, { description: `${r.lines} members. It needs 3 committee approvals before anything is sent.`, action: { label: "Open run", onClick: () => router.push(`/coop/payouts/${r.id}`) } });
+              setOpen(false);
+              router.refresh();
+            });
+          }}
+        >
+          <DialogHeader>
+            <DialogTitle>Prepare the payout for {lotCode}</DialogTitle>
+            <DialogDescription>
+              Sales of {saleValueUsd.toLocaleString("en-KE", { style: "currency", currency: "USD", maximumFractionDigits: 0 })} are shared among {members} members pro-rata by the cherry each delivered. Every member&apos;s statement shows these deductions.
+            </DialogDescription>
+          </DialogHeader>
+          <FieldGroup className="my-5">
+            <div className="grid gap-4 sm:grid-cols-3">
+              <Field>
+                <FieldLabel htmlFor="fx">KES per USD</FieldLabel>
+                <Input id="fx" name="fx" inputMode="decimal" required defaultValue="129.2" className="h-10 font-mono" />
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="milling">Milling & marketing %</FieldLabel>
+                <Input id="milling" name="milling" inputMode="decimal" required defaultValue="8" className="h-10 font-mono" />
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="levy">Levy %</FieldLabel>
+                <Input id="levy" name="levy" inputMode="decimal" required defaultValue="4" className="h-10 font-mono" />
+              </Field>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field>
+                <FieldLabel htmlFor="premium">Traceability premium (USD/kg)</FieldLabel>
+                <Input id="premium" name="premium" inputMode="decimal" required defaultValue="0.25" className="h-10 font-mono" />
+                <FieldDescription>0 if buyers paid no premium</FieldDescription>
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="share">Farmers&apos; share of premium %</FieldLabel>
+                <Input id="share" name="share" inputMode="decimal" required defaultValue="60" className="h-10 font-mono" />
+                <FieldDescription>at least 50%</FieldDescription>
+              </Field>
+            </div>
+          </FieldGroup>
+          <DialogFooter>
+            <DialogClose render={<Button type="button" variant="outline" />}>Cancel</DialogClose>
+            <Button type="submit" disabled={pending}>
+              {pending ? <Spinner /> : null}
+              Prepare run
             </Button>
           </DialogFooter>
         </form>

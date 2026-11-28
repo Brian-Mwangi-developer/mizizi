@@ -55,14 +55,14 @@ export function FileCheck({ expectCode }: { expectCode?: string }) {
           </p>
           {res.match ? (
             otherPack ? (
-              <Status tone="err" plain className="mt-1">This file belongs to a different pack ({res.pack} v{res.version})</Status>
+              <Status tone="err" plain className="mt-1 items-start whitespace-normal">This file belongs to a different pack ({res.pack} v{res.version})</Status>
             ) : (
               <p className="mt-1">
-                {res.status === "superseded" ? <Status tone="warn" plain>Matches {res.file} from {res.pack} v{res.version}, which has been superseded</Status> : <Status tone="ok" plain>Matches {res.file} issued by {res.issuer} in {res.pack} v{res.version}, byte for byte</Status>}
+                {res.status === "superseded" ? <Status tone="warn" plain className="items-start whitespace-normal">Matches {res.file} from {res.pack} v{res.version}, which has been superseded</Status> : <Status tone="ok" plain className="items-start whitespace-normal">Matches {res.file} issued by {res.issuer} in {res.pack} v{res.version}, byte for byte</Status>}
               </p>
             )
           ) : (
-            <Status tone="err" plain className="mt-1">No match. This file was changed after it was issued, or wasn&apos;t issued through Mizizi.</Status>
+            <Status tone="err" plain className="mt-1 items-start whitespace-normal">No match. This file was changed after it was issued, or wasn&apos;t issued through Mizizi.</Status>
           )}
           <p className="mt-1 font-mono text-[11px] break-all text-muted-foreground">SHA-256 {res.sha}</p>
         </div>

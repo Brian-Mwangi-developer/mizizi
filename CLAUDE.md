@@ -1,6 +1,6 @@
 @AGENTS.md
 
-> Domain brief for this repo. Read it before any work. Design walkthrough: `docs/DESIGN.md`.
+> Domain brief for this repo. Read it before any work. Then read `docs/AGENT_GUIDE.md` (rules, code map, known gaps) and check changes against `docs/USER_FLOWS.md` (click-by-click expected behaviour). Design walkthrough: `docs/DESIGN.md`.
 
 # CLAUDE.md — Farm-to-EU Coffee Traceability Platform
 

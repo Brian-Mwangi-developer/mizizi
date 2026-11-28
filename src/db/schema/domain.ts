@@ -31,16 +31,22 @@ const org = () =>
 /* ───────────── Cooperative side ───────────── */
 
 /** A wet mill (coffee factory) run by a cooperative. Conversion ratios are configurable per factory. */
-export const factory = pgTable("factory", {
+export const factory = pgTable(
+  "factory",
+  {
   id: id(),
   orgId: org(),
   name: text("name").notNull(),
+  /** Short code printed on receipts, e.g. KG → KG-26-000123. Unique per cooperative. */
+  code: text("code"),
   /** Expected kg of cherry per kg of parchment, e.g. 5.4. */
   cherryToParchment: doublePrecision("cherry_to_parchment").notNull().default(5.4),
   /** Allowed deviation for the mass balance check, as a fraction (0.01 = ±1%). */
   tolerance: doublePrecision("tolerance").notNull().default(0.01),
   createdAt: created(),
-});
+  },
+  (t) => [uniqueIndex("factory_code_uidx").on(t.orgId, t.code)],
+);
 
 /** A cooperative member. Farmers don't use the app; the cooperative records them. */
 export const farmer = pgTable(

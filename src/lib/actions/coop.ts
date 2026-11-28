@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/db";
 import { accessLog, delivery, factory, farmer, gradedLot, lotDelivery, organization, outturn, parchmentLot, payoutApproval, payoutLine, payoutRun, plot, sale, smsOutbox } from "@/db/schema";
-import { checkSalesWithinGraded } from "@/lib/lineage";
+import { checkSalesWithinGraded, payoutLines } from "@/lib/lineage";
 import { canApprovePayout, canManageLots, canRecordDelivery } from "@/lib/roles";
 import { actionCtx } from "@/lib/session";
 
@@ -28,19 +28,34 @@ const deliverySchema = z.object({
   quality: z.enum(["ripe", "some_green", "over_ripe", "rejected"]),
 });
 
+/** Two or three letters from a factory name, used only when a factory has no code yet. */
+const factoryCodeFrom = (name: string) => {
+  const words = name.replace(/factory/i, "").trim().split(/\s+/).filter(Boolean);
+  return (words.length > 1 ? words.map((w) => w[0]).join("") : (words[0] ?? "FX").slice(0, 2)).slice(0, 3).toUpperCase();
+};
+
+/** Receipts read CODE-YY-NNNNNN per factory, e.g. KG-26-002059. Corrections add -C1, -C2 to the original. */
+async function nextReceiptNo(factoryId: string, code: string, at: Date) {
+  const yy = new Date(at.getTime() + 3 * 3600_000).toISOString().slice(2, 4);
+  const pattern = `^${code}-${yy}-([0-9]+)$`;
+  const [{ max }] = await db
+    .select({ max: sql<number>`coalesce(max(substring(${delivery.receiptNo} from ${pattern})::int), 0)` })
+    .from(delivery)
+    .where(and(eq(delivery.factoryId, factoryId), isNull(delivery.correctsId)));
+  return `${code}-${yy}-${String(max + 1).padStart(6, "0")}`;
+}
+
 export async function recordDeliveryAction(input: z.input<typeof deliverySchema>): Promise<Result<{ receiptNo: string; sms: string }>> {
   const ctx = await coop(canRecordDelivery);
   if ("error" in ctx) return fail(ctx.error);
   const p = deliverySchema.safeParse(input);
   if (!p.success) return fail(p.error.issues[0].message);
-  const [f] = await db.select({ farmer, factoryName: factory.name }).from(farmer).innerJoin(factory, eq(factory.id, farmer.factoryId)).where(and(eq(farmer.id, p.data.farmerId), eq(farmer.orgId, ctx.org.id)));
+  const [f] = await db.select({ farmer, factoryName: factory.name, factoryCode: factory.code }).from(farmer).innerJoin(factory, eq(factory.id, farmer.factoryId)).where(and(eq(farmer.id, p.data.farmerId), eq(farmer.orgId, ctx.org.id)));
   if (!f) return fail("That member isn't in your cooperative.");
   const [pl] = await db.select().from(plot).where(and(eq(plot.id, p.data.plotId), eq(plot.farmerId, f.farmer.id)));
   if (!pl) return fail("That plot doesn't belong to this member.");
-  const prefix = f.factoryName.slice(0, 2).toUpperCase();
-  const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(delivery).where(eq(delivery.factoryId, f.farmer.factoryId));
-  const receiptNo = `${prefix}-26-${String(n + 1).padStart(6, "0")}-W`;
   const now = new Date();
+  const receiptNo = await nextReceiptNo(f.farmer.factoryId, f.factoryCode ?? factoryCodeFrom(f.factoryName), now);
   await db.insert(delivery).values({ orgId: ctx.org.id, factoryId: f.farmer.factoryId, farmerId: f.farmer.id, plotId: pl.id, receiptNo, kgCherry: p.data.kgCherry, quality: p.data.quality, deliveredAt: now, recordedBy: ctx.user.id });
   const [{ season }] = await db.select({ season: sql<number>`coalesce(sum(kg_cherry),0)::float` }).from(delivery).where(eq(delivery.farmerId, f.farmer.id));
   const sms = `${ctx.org.name.split(" ")[0]}: Umepeleka ${p.data.kgCherry}kg cherry leo, ${f.factoryName}. Msimu huu: ${Math.round(season)}kg. Risiti ${receiptNo}. Kosa? Jibu SHIDA.`;
@@ -209,7 +224,7 @@ export async function sendPayoutAction(runId: string): Promise<Result<{ sent: nu
     for (const x of ok) {
       const r = ref();
       await tx.update(payoutLine).set({ mpesaStatus: "sent", mpesaRef: r }).where(eq(payoutLine.id, x.l.id));
-      await tx.insert(smsOutbox).values({ orgId: ctx.org.id, to: x.phone, kind: "payout", body: `${ctx.org.name.split(" ")[0]}: Umelipwa KES ${Math.round(x.l.netKes).toLocaleString("en-KE")} kwa M-Pesa ${r}. Lot ${run.lotCode}: ${x.l.kgCherry}kg, makato KES ${Math.round(x.l.deductionsKes + x.l.advanceKes).toLocaleString("en-KE")}, bonus KES ${Math.round(x.l.premiumKes).toLocaleString("en-KE")}. Siku ${days} tangu mauzo.` });
+      await tx.insert(smsOutbox).values({ orgId: ctx.org.id, to: x.phone, kind: "payout", body: `${ctx.org.name.split(" ")[0]}: Umelipwa KES ${Math.round(x.l.netKes).toLocaleString("en-KE")} kwa M-Pesa ${r}. Lot ${run.lotCode}: ${x.l.kgCherry.toLocaleString("en-KE", { maximumFractionDigits: 1 })}kg, makato KES ${Math.round(x.l.deductionsKes + x.l.advanceKes).toLocaleString("en-KE")}, bonus KES ${Math.round(x.l.premiumKes).toLocaleString("en-KE")}. Siku ${days} tangu mauzo.` });
     }
     await tx.update(payoutRun).set({ status: "paid", paidAt: new Date() }).where(eq(payoutRun.id, runId));
   });
@@ -280,4 +295,176 @@ export async function searchMembersAction(q: string) {
     .limit(8);
   const plots = members.length ? await db.select().from(plot).where(inArray(plot.farmerId, members.map((m) => m.id))) : [];
   return members.map((m) => ({ ...m, phone: `${m.phone.slice(0, 7)}···${m.phone.slice(-3)}`, plots: plots.filter((p) => p.farmerId === m.id).map((p) => ({ id: p.id, code: p.code, name: p.name, areaHa: p.areaHa, geometryType: p.geometryType, checkStatus: p.checkStatus })) }));
+}
+
+/* ───────── Setup: factories, members, plots ───────── */
+
+const factorySchema = z.object({
+  name: z.string().trim().min(3, "Enter the factory's name"),
+  code: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[A-Z]{2,3}$/, "Use 2 or 3 letters for the receipt code, e.g. KG"),
+  cherryToParchment: z.coerce.number().min(4, "Most factories convert between 4.5 and 6 kg cherry to 1 kg parchment").max(7, "Most factories convert between 4.5 and 6 kg cherry to 1 kg parchment"),
+  tolerancePct: z.coerce.number().min(0.1, "Tolerance must be at least 0.1%").max(5, "Keep the tolerance at 5% or less"),
+});
+
+/** A wet mill run by the cooperative. Its ratio and tolerance drive the mass balance check. */
+export async function addFactoryAction(input: z.input<typeof factorySchema>): Promise<Result<{ id: string }>> {
+  const ctx = await coop(canManageLots);
+  if ("error" in ctx) return fail(ctx.error);
+  const p = factorySchema.safeParse(input);
+  if (!p.success) return fail(p.error.issues[0].message);
+  const clash = await db.select({ name: factory.name, code: factory.code }).from(factory).where(and(eq(factory.orgId, ctx.org.id), sql`(${factory.code} = ${p.data.code} or lower(${factory.name}) = lower(${p.data.name}))`));
+  if (clash.length) return fail(clash[0].code === p.data.code ? `${clash[0].name} already uses the code ${p.data.code}.` : "A factory with that name is already registered.");
+  const [row] = await db.insert(factory).values({ orgId: ctx.org.id, name: p.data.name, code: p.data.code, cherryToParchment: p.data.cherryToParchment, tolerance: p.data.tolerancePct / 100 }).returning({ id: factory.id });
+  revalidatePath("/coop", "layout");
+  return { ok: true, id: row.id };
+}
+
+/** Kenyan M-Pesa numbers to E.164: 0712 345 678, 254712345678 and +254712345678 all become +254712345678. */
+function normalisePhone(raw: string) {
+  const d = raw.replace(/[^\d+]/g, "");
+  const m = d.match(/^(?:\+?254|0)?([17]\d{8})$/);
+  return m ? `+254${m[1]}` : null;
+}
+
+const optionalCoord = (min: number, max: number, msg: string) =>
+  z.preprocess((v) => (v === "" || v == null ? undefined : v), z.coerce.number().min(min, msg).max(max, msg).optional());
+
+const plotFields = {
+  plotName: z.string().trim().min(2, "Name the plot, e.g. Home shamba"),
+  areaHa: z.coerce.number().positive("Enter the plot area in hectares").max(500, "Check the area: that's larger than any smallholding"),
+  lat: optionalCoord(-4.8, 5.1, "Latitude is outside Kenya"),
+  lon: optionalCoord(33.9, 41.95, "Longitude is outside Kenya"),
+};
+
+const memberSchema = z.object({
+  factoryId: z.string().min(1, "Choose the factory this member delivers to"),
+  memberNo: z.string().trim().toUpperCase().regex(/^[A-Z]{1,4}-\d{3,6}$/, "Member numbers look like GK-04127"),
+  name: z.string().trim().min(3, "Enter the member's full name"),
+  phone: z.string().trim().min(9, "Enter the member's M-Pesa number"),
+  idLast4: z.string().trim().regex(/^\d{4}$/, "Enter the last 4 digits of the ID").optional().or(z.literal("")),
+  consent: z.boolean(),
+  ...plotFields,
+});
+
+const plotValues = (orgId: string, farmerId: string, code: string, d: { plotName: string; areaHa: number; lat?: number; lon?: number }, by: string) => {
+  const located = d.lat != null && d.lon != null;
+  return {
+    orgId,
+    farmerId,
+    code,
+    name: d.plotName,
+    areaHa: d.areaHa,
+    geometryType: located ? ("point" as const) : ("none" as const),
+    lat: located ? d.lat : null,
+    lon: located ? d.lon : null,
+    checkStatus: "unchecked" as const,
+    mappedBy: located ? `${by} · GPS` : null,
+  };
+};
+
+/**
+ * Register a member with their first coffee plot. The farmer never gets an account:
+ * the cooperative holds the record, and consent is captured here on their behalf.
+ */
+export async function addMemberAction(input: z.input<typeof memberSchema>): Promise<Result<{ id: string }>> {
+  const ctx = await coop(canManageLots);
+  if ("error" in ctx) return fail(ctx.error);
+  const p = memberSchema.safeParse(input);
+  if (!p.success) return fail(p.error.issues[0].message);
+  if ((p.data.lat == null) !== (p.data.lon == null)) return fail("Enter both latitude and longitude, or leave both empty to map the plot later.");
+  const phone = normalisePhone(p.data.phone);
+  if (!phone) return fail("Enter a Safaricom number like 0712 345 678.");
+  const [fac] = await db.select().from(factory).where(and(eq(factory.id, p.data.factoryId), eq(factory.orgId, ctx.org.id)));
+  if (!fac) return fail("That factory isn't in your cooperative.");
+  const [taken] = await db.select({ name: farmer.name }).from(farmer).where(and(eq(farmer.orgId, ctx.org.id), eq(farmer.memberNo, p.data.memberNo)));
+  if (taken) return fail(`${p.data.memberNo} is already ${taken.name}'s member number.`);
+  const id = crypto.randomUUID();
+  await db.transaction(async (tx) => {
+    await tx.insert(farmer).values({ id, orgId: ctx.org.id, factoryId: fac.id, memberNo: p.data.memberNo, name: p.data.name, phone, idLast4: p.data.idLast4 || null, consentPlotSharing: p.data.consent, consentAt: p.data.consent ? new Date() : null });
+    await tx.insert(plot).values(plotValues(ctx.org.id, id, `${p.data.memberNo}-A`, p.data, ctx.user.name));
+    await tx.insert(accessLog).values({ coopOrgId: ctx.org.id, actorName: `${ctx.user.name} (co-op)`, action: p.data.consent ? "Registered member with consent to share plot data" : "Registered member", subject: p.data.memberNo, farmerCount: 1, basis: "own_record" });
+  });
+  revalidatePath("/coop", "layout");
+  return { ok: true, id };
+}
+
+const addPlotSchema = z.object({ farmerId: z.string().min(1), ...plotFields });
+
+/** Another coffee plot for an existing member. Codes run GK-04127-A, -B, -C… */
+export async function addPlotAction(input: z.input<typeof addPlotSchema>): Promise<Result<{ code: string }>> {
+  const ctx = await coop(canManageLots);
+  if ("error" in ctx) return fail(ctx.error);
+  const p = addPlotSchema.safeParse(input);
+  if (!p.success) return fail(p.error.issues[0].message);
+  if ((p.data.lat == null) !== (p.data.lon == null)) return fail("Enter both latitude and longitude, or leave both empty to map the plot later.");
+  const [f] = await db.select().from(farmer).where(and(eq(farmer.id, p.data.farmerId), eq(farmer.orgId, ctx.org.id)));
+  if (!f) return fail("Member not found.");
+  const existing = await db.select({ code: plot.code }).from(plot).where(eq(plot.farmerId, f.id));
+  const used = new Set(existing.map((x) => x.code));
+  const letter = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").find((l) => !used.has(`${f.memberNo}-${l}`));
+  if (!letter) return fail("This member already has 26 plots.");
+  const code = `${f.memberNo}-${letter}`;
+  await db.insert(plot).values(plotValues(ctx.org.id, f.id, code, p.data, ctx.user.name));
+  await db.insert(accessLog).values({ coopOrgId: ctx.org.id, actorName: `${ctx.user.name} (co-op)`, action: "Added a plot", subject: code, farmerCount: 1, basis: "own_record" });
+  revalidatePath("/coop", "layout");
+  return { ok: true, code };
+}
+
+/* ───────── Payout preparation ───────── */
+
+const runSchema = z.object({
+  lotId: z.string().min(1),
+  usdToKes: z.coerce.number().min(50, "Check the exchange rate").max(300, "Check the exchange rate"),
+  millingMarketingPct: z.coerce.number().min(0).max(30, "Milling and marketing above 30% needs a second look"),
+  levyPct: z.coerce.number().min(0).max(10, "Check the levy"),
+  premiumUsdPerKg: z.coerce.number().min(0).max(5, "Check the premium"),
+  premiumFarmerSharePct: z.coerce.number().min(50, "At least half of any premium goes to farmers").max(100),
+});
+
+/**
+ * Prepare the payout run for a fully sold parchment lot: every member is paid pro-rata by the cherry
+ * they delivered into it. The run then waits for committee approvals before anything is sent.
+ */
+export async function preparePayoutAction(input: z.input<typeof runSchema>): Promise<Result<{ id: string; code: string; lines: number }>> {
+  const ctx = await coop(canManageLots);
+  if ("error" in ctx) return fail(ctx.error);
+  const p = runSchema.safeParse(input);
+  if (!p.success) return fail(p.error.issues[0].message);
+  const [lot] = await db.select().from(parchmentLot).where(and(eq(parchmentLot.id, p.data.lotId), eq(parchmentLot.orgId, ctx.org.id)));
+  if (!lot) return fail("Lot not found.");
+  const [existing] = await db.select({ code: payoutRun.code }).from(payoutRun).where(eq(payoutRun.parchmentLotId, lot.id));
+  if (existing) return fail(`This lot is already in payout run ${existing.code}.`);
+  const graded = await db.select().from(gradedLot).where(eq(gradedLot.parchmentLotId, lot.id));
+  if (!graded.length) return fail("Enter the outturn and record the sales first.");
+  const sales = await db.select().from(sale).where(inArray(sale.gradedLotId, graded.map((g) => g.id)));
+  const unsold = graded
+    .map((g) => ({ code: g.code, left: g.kgClean - sales.filter((s) => s.gradedLotId === g.id).reduce((a, s) => a + s.kgClean, 0) }))
+    .filter((g) => g.left > 0.01);
+  if (unsold.length) return fail(`Sell every grade first so members are paid once for the whole lot. Still unsold: ${unsold.map((g) => `${g.code} (${Math.round(g.left).toLocaleString("en-KE")} kg)`).join(", ")}.`);
+  const members = await db
+    .select({ farmerId: delivery.farmerId, phone: farmer.phone, kgCherry: sql<number>`sum(${lotDelivery.kgCherry})::float` })
+    .from(lotDelivery)
+    .innerJoin(delivery, eq(delivery.id, lotDelivery.deliveryId))
+    .innerJoin(farmer, eq(farmer.id, delivery.farmerId))
+    .where(eq(lotDelivery.lotId, lot.id))
+    .groupBy(delivery.farmerId, farmer.phone);
+  const rules = { usdToKes: p.data.usdToKes, millingMarketingPct: p.data.millingMarketingPct / 100, levyPct: p.data.levyPct / 100, premiumUsdPerKg: p.data.premiumUsdPerKg, premiumFarmerShare: p.data.premiumFarmerSharePct / 100 };
+  const valueUsd = sales.reduce((a, s) => a + s.kgClean * s.priceUsdPerKg, 0);
+  const soldKg = sales.reduce((a, s) => a + s.kgClean, 0);
+  const lines = payoutLines(valueUsd, soldKg, members.filter((m) => m.kgCherry > 0), rules);
+  const phoneOk = new Map(members.map((m) => [m.farmerId, /^\+254[17]\d{8}$/.test(m.phone)]));
+  const [{ max }] = await db.select({ max: sql<number>`coalesce(max(substring(code from '\\d+$')::int), 100)` }).from(payoutRun).where(eq(payoutRun.orgId, ctx.org.id));
+  const code = `PR-${String(max + 1).padStart(4, "0")}`;
+  const lastSaleOn = sales.map((s) => s.soldOn).sort().at(-1)!;
+  const id = crypto.randomUUID();
+  await db.transaction(async (tx) => {
+    await tx.insert(payoutRun).values({ id, orgId: ctx.org.id, code, parchmentLotId: lot.id, status: "awaiting_approval", ...rules, lastSaleOn, approvalsNeeded: 3 });
+    if (lines.length) await tx.insert(payoutLine).values(lines.map((l) => ({ ...l, runId: id, mpesaStatus: phoneOk.get(l.farmerId) ? ("queued" as const) : ("number_check" as const) })));
+  });
+  revalidatePath("/coop", "layout");
+  return { ok: true, id, code, lines: lines.length };
 }

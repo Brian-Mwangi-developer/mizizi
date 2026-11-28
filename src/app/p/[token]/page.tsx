@@ -20,7 +20,7 @@ export const metadata: Metadata = { title: "EUDR evidence pack", robots: { index
 
 export default function Page({ params }: PageProps<"/p/[token]">) {
   return (
-    <Suspense fallback={<PublicShell><Skeleton className="h-96 w-full" /></PublicShell>}>
+    <Suspense fallback={<PublicShell label="Evidence pack"><Skeleton className="h-96 w-full" /></PublicShell>}>
       <Shared params={params} />
     </Suspense>
   );
@@ -34,14 +34,14 @@ async function Shared({ params }: { params: Promise<{ token: string }> }) {
   const pack = await packByShareToken(token);
   if (!pack || pack.status !== "generated")
     return (
-      <PublicShell>
+      <PublicShell label="Evidence pack">
         <PageHeader title="This link is no longer valid" description="The pack was replaced by a newer version, or the link is wrong. Ask the exporter for a new link." />
       </PublicShell>
     );
   const [issuer] = await db.select().from(organization).where(eq(organization.id, pack.orgId));
   const d = await loadPackData(db, pack.id, process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000");
   return (
-    <PublicShell right={<Status tone="ok">Shared by {issuer.name}</Status>}>
+    <PublicShell label="Evidence pack" right={<Status tone="ok">Shared by {issuer.name}</Status>}>
       <div className="space-y-6">
         <PageHeader
           eyebrow={`EUDR evidence pack · ${pack.code} v${pack.version}`}

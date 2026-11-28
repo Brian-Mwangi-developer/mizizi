@@ -195,10 +195,10 @@ async function main() {
   console.log("Factories, farmers and plots…");
   const fac = { kag: uuid(), gik: uuid(), ich: uuid(), oth: uuid() };
   await db.insert(S.factory).values([
-    { id: fac.kag, orgId: gikanda, name: "Kagumoini Factory", cherryToParchment: 5.4, tolerance: 0.01 },
-    { id: fac.gik, orgId: gikanda, name: "Gikanda Factory", cherryToParchment: 5.3, tolerance: 0.01 },
-    { id: fac.ich, orgId: gikanda, name: "Ichamama Factory", cherryToParchment: 5.5, tolerance: 0.012 },
-    { id: fac.oth, orgId: othaya, name: "Othaya Central Factory", cherryToParchment: 5.4, tolerance: 0.01 },
+    { id: fac.kag, orgId: gikanda, name: "Kagumoini Factory", code: "KG", cherryToParchment: 5.4, tolerance: 0.01 },
+    { id: fac.gik, orgId: gikanda, name: "Gikanda Factory", code: "GF", cherryToParchment: 5.3, tolerance: 0.01 },
+    { id: fac.ich, orgId: gikanda, name: "Ichamama Factory", code: "IC", cherryToParchment: 5.5, tolerance: 0.012 },
+    { id: fac.oth, orgId: othaya, name: "Othaya Central Factory", code: "OC", cherryToParchment: 5.4, tolerance: 0.01 },
   ]);
   const kag = makeFarmers(gikanda, fac.kag, "GK", 4128, 70, [-0.4211, 36.9874], {});
   const gik = makeFarmers(gikanda, fac.gik, "GK", 3300, 50, [-0.4012, 36.9551], { unmapped: 2, recheck: 3 });
