@@ -62,7 +62,7 @@ export function FileCheck({ expectCode }: { expectCode?: string }) {
               </p>
             )
           ) : (
-            <Status tone="err" plain className="mt-1 items-start whitespace-normal">No match. This file was changed after it was issued, or wasn&apos;t issued through Mizizi.</Status>
+            <Status tone="err" plain className="mt-1 items-start whitespace-normal">No match. This file was changed after it was issued, or wasn&apos;t issued through Mizizi Trace.</Status>
           )}
           <p className="mt-1 font-mono text-[11px] break-all text-muted-foreground">SHA-256 {res.sha}</p>
         </div>

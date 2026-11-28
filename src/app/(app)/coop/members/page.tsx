@@ -28,7 +28,7 @@ async function Members() {
   const consented = rows.filter((r) => r.consent).length;
   return (
     <div className="space-y-6">
-      <PageHeader title="Members" description="Your member register, linked to plots and deliveries. Mizizi references the county grower register; it never replaces it. Phone and ID numbers stay inside the cooperative."
+      <PageHeader title="Members" description="Your member register, linked to plots and deliveries. Mizizi Trace references the county grower register; it never replaces it. Phone and ID numbers stay inside the cooperative."
         actions={
           manager ? (
             <div className="flex flex-wrap gap-2">

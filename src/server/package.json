@@ -2,7 +2,7 @@
   "name": "mizizi-server",
   "version": "0.1.0",
   "private": true,
-  "description": "Long-running Mizizi services that can't run on serverless. Today: SMS through Africa's Talking.",
+  "description": "Long-running Mizizi Trace services that can't run on serverless. Today: SMS through Africa's Talking.",
   "type": "module",
   "engines": { "node": ">=22" },
   "scripts": {

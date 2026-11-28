@@ -10,7 +10,7 @@ WORKDIR /app
 RUN corepack enable && corepack prepare pnpm@11.6.0 --activate
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-ARG NEXT_PUBLIC_APP_URL=http://localhost:3000
+ARG NEXT_PUBLIC_APP_URL=https://mizizitrace.co.ke
 RUN NEXT_PUBLIC_APP_URL="$NEXT_PUBLIC_APP_URL" \
     DATABASE_URL=postgres://build:build@127.0.0.1:5432/build \
     BETTER_AUTH_SECRET=build-only-secret \

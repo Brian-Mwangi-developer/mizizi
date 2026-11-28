@@ -22,7 +22,7 @@ async function Lots() {
   const rows = await purchasedLots(ctx.org.id);
   return (
     <div className="space-y-6">
-      <PageHeader title="Purchased lots" description="Lots appear here when a cooperative on Mizizi records a sale to you, at the NCE or by direct sale. Part lots are traced pro-rata by kilograms." />
+      <PageHeader title="Purchased lots" description="Lots appear here when a cooperative on Mizizi Trace records a sale to you, at the NCE or by direct sale. Part lots are traced pro-rata by kilograms." />
       <Panel flush>
         <PurchasedTable rows={rows} />
       </Panel>

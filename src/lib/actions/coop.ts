@@ -177,7 +177,7 @@ export async function recordSaleAction(input: z.input<typeof saleSchema>): Promi
   let buyerOrgId: string | null = null;
   if (p.data.buyerOrgId) {
     const [b] = await db.select().from(organization).where(and(eq(organization.id, p.data.buyerOrgId), eq(organization.kind, "exporter")));
-    if (!b) return fail("That exporter isn't on Mizizi.");
+    if (!b) return fail("That exporter isn't on Mizizi Trace.");
     buyerOrgId = b.id;
     buyerName = b.name;
   }

@@ -127,7 +127,7 @@ export default function Landing() {
         <Reveal className="max-w-[720px]">
           <p className="text-[15px] font-medium text-primary">How it works</p>
           <h2 className="mt-3 font-heading text-[36px] leading-[1.05] font-bold tracking-[-0.04em] text-balance md:text-[52px]">Lineage survives every pool and every split.</h2>
-          <p className="mt-5 text-lg leading-relaxed text-muted-foreground">Coffee loses its origin twice: when deliveries are pooled at the factory, and when the dry mill splits a lot into grades. Mizizi records both as weighed events, so any kilogram sold can still name its plots.</p>
+          <p className="mt-5 text-lg leading-relaxed text-muted-foreground">Coffee loses its origin twice: when deliveries are pooled at the factory, and when the dry mill splits a lot into grades. Mizizi Trace records both as weighed events, so any kilogram sold can still name its plots.</p>
         </Reveal>
         <div className="mt-14">
           <ChainSteps steps={chain} />
@@ -221,7 +221,7 @@ export default function Landing() {
           <Reveal delay={0.1}>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-1">
               {[
-                ["Authentic and current", "Issued through Mizizi, unchanged, latest version", "bg-[#1E6B4F]"],
+                ["Authentic and current", "Issued through Mizizi Trace, unchanged, latest version", "bg-[#1E6B4F]"],
                 ["Superseded", "An older version. Ask the exporter for the new one", "bg-[#93590B]"],
                 ["Not verified", "The file or code does not match what was issued", "bg-[#B3372B]"],
               ].map(([t, d, c]) => (

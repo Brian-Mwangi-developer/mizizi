@@ -16,7 +16,7 @@ A platform that lets Kenyan coffee cooperatives record what each farmer delivers
 
 **Platform: web only — no mobile, at any point.** This is a browser-based web app. There is no native mobile app, no mobile-first design, no React Native/Expo, and no USSD product, now or later. Design for desktop/laptop browsers first; layouts may be responsive, but do not propose or build mobile apps.
 
-**Product name: Mizizi** (Swahili for "roots": every lot traced back to its plots). Not "Zao Bora". The name lives in one constant (`web/src/lib/brand.ts`) so it can change.
+**Product name: Mizizi Trace** ("Mizizi" is Swahili for "roots": every lot traced back to its plots). Not "Zao Bora". The official app domain is `mizizitrace.co.ke`. The name lives in one constant (`src/lib/brand.ts`) so it can change.
 
 **Brand colour: Juniper**, a teal-leaning deep green (`#1D4F4A`, deep `#0F2E2B`), chosen over the common forest/emerald greens. One accent only; status is shown with a glyph plus a word, never colour alone. No gradients.
 

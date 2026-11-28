@@ -33,7 +33,7 @@ async function Sales() {
         <Metric label="Sold this season" value={num(kgSold)} unit="kg" />
         <Metric label="Sale value" value={`USD ${num(value)}`} foot={`Average ${usd(value / Math.max(kgSold, 1))}/kg`} />
         <Metric label="Through the NCE" value={`${Math.round((nce / Math.max(kgSold, 1)) * 100)}%`} foot="The rest by direct sale" />
-        <Metric label="Buyers on Mizizi" value={`${onPlatform} of ${rows.length}`} foot="These sales can be traced by the buyer" />
+        <Metric label="Buyers on Mizizi Trace" value={`${onPlatform} of ${rows.length}`} foot="These sales can be traced by the buyer" />
       </div>
       <Panel flush>
         <TableWrap>
@@ -62,7 +62,7 @@ async function Sales() {
                     <Link href={`/coop/lots/${graded.parchmentLotId}`} className="text-primary hover:underline"><Id>{parchmentCode}</Id></Link>
                   </TableCell>
                   <TableCell>{s.channel === "nce" ? "NCE auction" : "Direct sale"}</TableCell>
-                  <TableCell>{s.buyerName}{s.buyerOrgId ? <span className="ml-1.5 text-xs text-primary">· on Mizizi</span> : null}</TableCell>
+                  <TableCell>{s.buyerName}{s.buyerOrgId ? <span className="ml-1.5 text-xs text-primary">· on Mizizi Trace</span> : null}</TableCell>
                   <TableCell className="text-right tabular">{kg(s.kgClean)}</TableCell>
                   <TableCell className="text-right tabular">{usd(s.priceUsdPerKg)}</TableCell>
                   <TableCell className="pr-5 whitespace-nowrap text-muted-foreground">{day(s.soldOn)}</TableCell>

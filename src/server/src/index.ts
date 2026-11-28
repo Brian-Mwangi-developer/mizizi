@@ -1,5 +1,5 @@
 /**
- * Mizizi server: the long-running work that can't live in the serverless web app.
+ * Mizizi Trace server: the long-running work that can't live in the serverless web app.
  * Today that's SMS (Africa's Talking). New features add a folder under src/ and register routes here.
  */
 import { loadConfig } from "./config.js";
@@ -43,7 +43,7 @@ await sql`select 1`.catch((e) => {
   process.exit(1);
 });
 server.on("error", (e: NodeJS.ErrnoException) => {
-  console.error(e.code === "EADDRINUSE" ? `✕ Port ${cfg.port} is already in use. Another Mizizi server is probably running; stop it first (lsof -ti tcp:${cfg.port}).` : `✕ ${e.message}`);
+  console.error(e.code === "EADDRINUSE" ? `✕ Port ${cfg.port} is already in use. Another Mizizi Trace server is probably running; stop it first (lsof -ti tcp:${cfg.port}).` : `✕ ${e.message}`);
   process.exit(1);
 });
 await outbox.start();

@@ -7,7 +7,7 @@ const pack = {
   code: "DDP-0391",
   version: 2,
   verifyCode: "41D0-AA7C-2F91",
-  verifyUrl: "https://mizizi.example/verify/41D0-AA7C-2F91",
+  verifyUrl: "https://mizizitrace.co.ke/verify/41D0-AA7C-2F91",
   certificateNo: "MZ-CERT-0391-2",
   exporter: { name: "Kahawa Export Ltd" },
   signedByName: "Daniel Omondi",

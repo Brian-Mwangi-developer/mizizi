@@ -26,7 +26,7 @@ async function Evidence() {
   const outside = log.filter((l) => l.actorOrgId !== ctx.org.id && l.basis === "consent");
   return (
     <div className="space-y-6">
-      <PageHeader title="Consent & access" description="Farmers don't use Mizizi, so the cooperative holds their consent and can tell any member who opened their plot data. Buyers only ever see plot codes, geometry and kilograms." />
+      <PageHeader title="Consent & access" description="Farmers don't use Mizizi Trace, so the cooperative holds their consent and can tell any member who opened their plot data. Buyers only ever see plot codes, geometry and kilograms." />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <Metric label="Consent recorded" value={`${members.filter((m) => m.consent).length} of ${members.length}`} foot="Members sharing plot location" />
         <Metric label="Opened by buyers" value={outside.length} foot="Exporter and importer accesses" />

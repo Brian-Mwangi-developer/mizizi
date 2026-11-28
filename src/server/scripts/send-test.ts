@@ -1,9 +1,9 @@
 /**
  * Queue one SMS through the running server and wait for the result.
- *   pnpm sms:test +254712345678 "Habari kutoka Mizizi"
+ *   pnpm sms:test +254712345678 "Habari kutoka Mizizi Trace"
  */
 const [to, ...words] = process.argv.slice(2);
-const message = words.join(" ") || "Mizizi: test SMS. Habari!";
+const message = words.join(" ") || "Mizizi Trace: test SMS. Habari!";
 const base = process.env.SERVER_URL ?? `http://localhost:${process.env.PORT ?? 4010}`;
 const token = process.env.SERVER_TOKEN;
 if (!to || !token) {

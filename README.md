@@ -1,12 +1,12 @@
-# Mizizi
+# Mizizi Trace
 
-Coffee traceability for Kenyan cooperatives and licensed exporters.
+Coffee traceability for Kenyan cooperatives and licensed exporters. Official app: https://mizizitrace.co.ke.
 
 **Cooperatives** record every delivery against the plot it came from. They pool deliveries into parchment lots, enter the miller's outturn, record sales and pay members.
 
 **Licensed exporters** trace each lot they buy back to its plots. They send EU importers the exact evidence the EU Deforestation Regulation (EUDR) requires: plot GeoJSON, the supplier chain, mass balance, deforestation and legality evidence, and a signed report and certificate that anyone can verify by QR code.
 
-*Mizizi* is Swahili for "roots".
+*Mizizi* is Swahili for "roots"; the product is called **Mizizi Trace**.
 
 - **Domain brief (read before changing anything):** [`CLAUDE.md`](CLAUDE.md)
 - **Design walkthrough with every screen:** [`docs/DESIGN.md`](docs/DESIGN.md)
@@ -74,7 +74,7 @@ The password for all of them is the `SEED_PASSWORD` in `.env.local` (default `Mi
   - Weigh the parchment and send it to the mill.
   - Enter the outturn statement by grade.
   - Mass balance is checked against each factory's configurable ratio and tolerance.
-- **Sales.** Each sale is linked to a graded lot or part of one; overselling is blocked. The buyer is an exporter on Mizizi or a named outside buyer.
+- **Sales.** Each sale is linked to a graded lot or part of one; overselling is blocked. The buyer is an exporter on Mizizi Trace or a named outside buyer.
 - **Payouts.**
   - Pro-rata by delivered cherry, showing every deduction and the farmers' premium share.
   - Needs 3 committee approvals, then sends with an SMS statement per member.

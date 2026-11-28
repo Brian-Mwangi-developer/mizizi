@@ -56,7 +56,7 @@ async function Pack({ params }: { params: Promise<{ id: string }> }) {
       <PageHeader
         eyebrow={`Shipment ${p.shipmentRef}${p.container ? ` · ${p.container}` : ""}${p.route ? ` · ${p.route}` : ""}`}
         title={<>Evidence pack <span className="font-mono tracking-[-0.04em]">{p.code}</span> <span className="text-muted-foreground">v{p.version}</span></>}
-        description={`For ${p.operatorName} (${p.operatorCountry}). ${num(net)} kg from ${d.items.length} lot${d.items.length === 1 ? "" : "s"}, traced to ${t.plots.length} plots and ${t.farmers} farmers. Mizizi produces the files; the operator files the DDS in TRACES.`}
+        description={`For ${p.operatorName} (${p.operatorCountry}). ${num(net)} kg from ${d.items.length} lot${d.items.length === 1 ? "" : "s"}, traced to ${t.plots.length} plots and ${t.farmers} farmers. Mizizi Trace produces the files; the operator files the DDS in TRACES.`}
         actions={p.status === "generated" ? <><Status tone="ok">Signed {dateTime(p.generatedAt)}</Status>{canSignPack(ctx.role) ? <NewVersionButton packId={p.id} /> : null}</> : p.status === "superseded" ? <Status tone="neutral">Superseded</Status> : <Status tone="info">Draft</Status>}
       />
       {p.status === "superseded" ? <p className="rounded-xl bg-warn-soft px-4 py-3 text-sm text-warn">▲ A newer version of this pack exists. This version stays verifiable, and scanning its QR code shows it as superseded.</p> : null}

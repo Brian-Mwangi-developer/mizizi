@@ -175,14 +175,14 @@ export function SaleDialog({ graded, buyers }: { graded: { id: string; code: str
             </div>
             <Field>
               <FieldLabel>Buyer (licensed dealer)</FieldLabel>
-              <Select value={buyer} onValueChange={(v) => setBuyer(String(v))} items={[...buyers.map((b) => ({ value: b.id, label: `${b.name} · on Mizizi` })), { value: "other", label: "Another buyer" }]}>
+              <Select value={buyer} onValueChange={(v) => setBuyer(String(v))} items={[...buyers.map((b) => ({ value: b.id, label: `${b.name} · on Mizizi Trace` })), { value: "other", label: "Another buyer" }]}>
                 <SelectTrigger className="h-10 w-full data-[size=default]:h-10">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   {buyers.map((b) => (
                     <SelectItem key={b.id} value={b.id}>
-                      {b.name} · on Mizizi
+{b.name} · on Mizizi Trace
                     </SelectItem>
                   ))}
                   <SelectItem value="other">Another buyer</SelectItem>

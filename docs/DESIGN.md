@@ -1,8 +1,8 @@
-# Mizizi design
+# Mizizi Trace design
 
-The UI design for Mizizi: who uses it, how they move through it, and what each screen does. Images in `docs/design/` are exports from the Figma source file.
+The UI design for Mizizi Trace: who uses it, how they move through it, and what each screen does. Images in `docs/design/` are exports from the Figma source file.
 
-> **Naming and colour.** The Figma boards were drawn under the working name *Zao Bora* in a forest green. The product is now **Mizizi** with a **Juniper** green (`#1D4F4A`). Layout, flows and content are unchanged; the app in this repo uses the new name and colour.
+> **Naming and colour.** The Figma boards were drawn under the working name *Zao Bora* in a forest green. The product is now **Mizizi Trace** with a **Juniper** green (`#1D4F4A`). Layout, flows and content are unchanged; the app in this repo uses the new name and colour.
 
 **Figma source:** [Zao Bora: Coffee Traceability, User Journeys & UI](https://www.figma.com/design/3IHavxQlCgidEpx94aqo1w). Ask Brian for access; it lives in his Drafts.
 
@@ -104,7 +104,7 @@ Theme rules:
 
 ## 7. The due diligence export
 
-The system produces the evidence; the EU operator files the DDS in TRACES. Mizizi never files on anyone's behalf.
+The system produces the evidence; the EU operator files the DDS in TRACES. Mizizi Trace never files on anyone's behalf.
 
 ![Export flow](design/06-export-flow.png)
 
@@ -128,7 +128,7 @@ The exporter attaches a one-page certificate to its shipping documents and print
 
 | Result | Meaning |
 |---|---|
-| **Authentic and current** | Issued through Mizizi, unchanged, and the latest version |
+| **Authentic and current** | Issued through Mizizi Trace, unchanged, and the latest version |
 | **Superseded** | An older version; ask the exporter for the current one |
 | **Not verified** | The file's fingerprint or contents don't match what was issued |
 

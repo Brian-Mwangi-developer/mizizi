@@ -59,7 +59,7 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Mizizi · Juniper. One accent (juniper). Status uses ok / warn / destructive / info, always with a glyph and a word. */
+/* Mizizi Trace · Juniper. One accent (juniper). Status uses ok / warn / destructive / info, always with a glyph and a word. */
 :root {
   --background: #F7F6F2;
   --foreground: #161D1B;

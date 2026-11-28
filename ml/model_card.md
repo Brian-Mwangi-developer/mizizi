@@ -8,7 +8,7 @@ tags:
 - weak-baseline
 ---
 
-# Mizizi Nyeri weak baseline
+# Mizizi Trace Nyeri weak baseline
 
 This is a pipeline smoke-test model, not an EUDR compliance decision model.
 
@@ -22,6 +22,6 @@ It is a logistic regression over per-plot summary features sampled from public E
 
 Labels are weak: a plot is treated as coffee-present when the 2024 FDaP probability is at least `0.33`. No human labels were used.
 
-Do not use this model to clear or reject plots, file DDS submissions, or replace the cooperative's manual check. It exists to verify that the Mizizi EO pipeline can sample public data, train through Modal, and publish artifacts to Hugging Face.
+Do not use this model to clear or reject plots, file DDS submissions, or replace the cooperative's manual check. It exists to verify that the Mizizi Trace EO pipeline can sample public data, train through Modal, and publish artifacts to Hugging Face.
 
 Attribution: "Produced by Google for the Forest Data Partnership" for FDaP layers.

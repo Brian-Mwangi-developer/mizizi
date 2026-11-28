@@ -45,7 +45,7 @@ async function Sms() {
   const rows = await smsLog(ctx.org.id);
   return (
     <div className="space-y-6">
-      <PageHeader title="SMS outbox" description="What members receive. Messages are queued here and sent by the Mizizi server through Africa's Talking; each one shows whether it went out. Swahili first; members can reply SHIDA to raise a query." />
+      <PageHeader title="SMS outbox" description="What members receive. Messages are queued here and sent by the Mizizi Trace server through Africa's Talking; each one shows whether it went out. Swahili first; members can reply SHIDA to raise a query." />
       <Panel flush>
         <ul className="divide-y">
           {rows.map((m) => (

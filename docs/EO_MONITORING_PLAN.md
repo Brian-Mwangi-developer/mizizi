@@ -98,7 +98,7 @@ Split by cooperative or county, never by random chip. Random splits leak neighbo
 
 The export job takes `plot.code`, geometry, area and consent flag only. Farmer tables are never copied into model storage. Any screen or file that exposes plot data must also write an access log row, following [`AGENT_GUIDE.md` §1](AGENT_GUIDE.md#1-hard-rules-dont-break-these). Evidence files use plot codes, matching the existing GeoJSON rule.
 
-## 6. How it fits into Mizizi
+## 6. How it fits into Mizizi Trace
 
 1. An offline job reads plot geometry from Postgres and exports evidence to object storage. It writes append only `plot_observation` rows: plot id, observation period, source layers and versions, metrics as JSON, status suggestion, confidence, evidence SHA-256, reviewer and review time.
 2. `/coop/plots` shows the EO evidence beside the existing manual check. A compliance reviewer accepts the suggestion or records a different `check_status` with a reason. We do not auto clear a plot in phase 1.

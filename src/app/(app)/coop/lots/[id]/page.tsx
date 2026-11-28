@@ -161,7 +161,7 @@ async function Lot({ params }: { params: Promise<{ id: string }> }) {
                       <TableCell className="pl-5"><Id>{x.code}</Id></TableCell>
                       <TableCell><Id>{d.graded.find((g) => g.id === x.gradedLotId)?.code}</Id></TableCell>
                       <TableCell>{x.channel === "nce" ? "NCE auction" : "Direct sale"}</TableCell>
-                      <TableCell>{x.buyerName}{x.buyerOrgId ? <span className="ml-1.5 text-xs text-primary">· on Mizizi</span> : null}</TableCell>
+                      <TableCell>{x.buyerName}{x.buyerOrgId ? <span className="ml-1.5 text-xs text-primary">· on Mizizi Trace</span> : null}</TableCell>
                       <TableCell className="text-right tabular">{kg(x.kgClean)}</TableCell>
                       <TableCell className="text-right tabular">{usd(x.priceUsdPerKg)}/kg</TableCell>
                       <TableCell className="pr-5 whitespace-nowrap text-muted-foreground">{day(x.soldOn)}</TableCell>

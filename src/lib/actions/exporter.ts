@@ -61,7 +61,7 @@ export async function sendSignCodeAction(packId: string): Promise<Result<{ devCo
   if (!pack) return fail("Pack not found.");
   const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
   await db.insert(signCode).values({ userId: ctx.user.id, packId, codeHash: hash(`${packId}:${code}`), expiresAt: new Date(Date.now() + 10 * 60_000) });
-  await db.insert(smsOutbox).values({ orgId: ctx.org.id, to: ctx.user.email, kind: "sign_code", body: `Mizizi: your code to sign ${pack.code} v${pack.version} is ${code}. It expires in 10 minutes.` });
+  await db.insert(smsOutbox).values({ orgId: ctx.org.id, to: ctx.user.email, kind: "sign_code", body: `Mizizi Trace: your code to sign ${pack.code} v${pack.version} is ${code}. It expires in 10 minutes.` });
   return { ok: true, devCode: process.env.NODE_ENV === "production" ? undefined : code };
 }
 

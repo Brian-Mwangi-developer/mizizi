@@ -9,6 +9,7 @@ const heading = Plus_Jakarta_Sans({ variable: "--font-heading-face", subsets: ["
 const mono = JetBrains_Mono({ variable: "--font-mono-face", subsets: ["latin"], weight: ["400", "500"] });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(`https://${BRAND.verifyHost}`),
   title: { default: `${BRAND.name} · Coffee traceability for EUDR`, template: `%s · ${BRAND.name}` },
   description: "Cooperatives record every delivery against its plot. Licensed exporters get the exact evidence an EU importer needs for the EUDR Due Diligence Statement.",
 };

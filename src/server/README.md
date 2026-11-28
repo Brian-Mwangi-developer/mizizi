@@ -1,4 +1,4 @@
-# Mizizi server
+# Mizizi Trace server
 
 The long-running work that can't live in the serverless web app. Today that's **SMS through Africa's Talking**. Future background features go in their own folder under `src/` and register their routes in `src/index.ts`.
 
@@ -52,7 +52,7 @@ pnpm install                       # installs the server package too
 cp src/server/.env.example src/server/.env   # fill in DATABASE_URL, SERVER_TOKEN, AT_*, SMS_*
 pnpm db:migrate                    # needs migration 0002 (sms delivery columns + trigger)
 pnpm server:dev                    # http://localhost:4010, restarts on change
-pnpm sms:test +2547XXXXXXXX "Habari kutoka Mizizi"   # queue one SMS and wait for the result
+pnpm sms:test +2547XXXXXXXX "Habari kutoka Mizizi Trace"   # queue one SMS and wait for the result
 ```
 
 Other commands: `pnpm server:test`, `pnpm server:typecheck`, `pnpm server:start`. Inside `src/server` you can also run `pnpm build` and `pnpm start`.

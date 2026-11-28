@@ -72,7 +72,7 @@ export function ApplyForm() {
           {step === 1 ? "What kind of organisation?" : step === 2 ? "Organisation and licence" : "Your admin account"}
         </h1>
         <p className="text-[15px] text-muted-foreground">
-          {step === 1 ? "Mizizi is for cooperatives and licensed exporters. Farmers never need an account." : step === 2 ? "We check this against your Coffee Act licence before any farmer data is visible." : "You'll invite clerks, managers and committee members once approved."}
+          {step === 1 ? "Mizizi Trace is for cooperatives and licensed exporters. Farmers never need an account." : step === 2 ? "We check this against your Coffee Act licence before any farmer data is visible." : "You'll invite clerks, managers and committee members once approved."}
         </p>
       </div>
 

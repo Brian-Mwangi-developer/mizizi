@@ -30,7 +30,7 @@ async function Verify({ params }: { params: Promise<{ code: string }> }) {
   await connection();
   const { code } = await params;
   const pack = await packByVerifyCode(decodeURIComponent(code));
-  if (!pack || pack.status === "draft") return <Banner tone="err" title="Not verified" body={`No document issued through Mizizi has the code ${decodeURIComponent(code)}. It may have been altered or copied. Don't accept it as evidence.`} />;
+  if (!pack || pack.status === "draft") return <Banner tone="err" title="Not verified" body={`No document issued through Mizizi Trace has the code ${decodeURIComponent(code)}. It may have been altered or copied. Don't accept it as evidence.`} />;
   const [issuer] = await db.select().from(organization).where(eq(organization.id, pack.orgId));
   const [latest] = await db.select().from(evidencePack).where(and(eq(evidencePack.code, pack.code), eq(evidencePack.orgId, pack.orgId))).orderBy(desc(evidencePack.version)).limit(1);
   const data = await loadPackData(db, pack.id, process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000");
@@ -38,7 +38,7 @@ async function Verify({ params }: { params: Promise<{ code: string }> }) {
   return (
     <div className="space-y-5">
       {current ? (
-        <Banner tone="ok" title="Authentic and current" body={`This document was issued through Mizizi by ${issuer.name} and is the latest version. Check any file you received against it below.`} />
+        <Banner tone="ok" title="Authentic and current" body={`This document was issued through Mizizi Trace by ${issuer.name} and is the latest version. Check any file you received against it below.`} />
       ) : (
         <Banner tone="warn" title="Superseded: don't rely on this copy" body={`You scanned version ${pack.version} of ${pack.code}. It was replaced by version ${latest.version}${latest.generatedAt ? ` on ${dateTime(latest.generatedAt)}` : ""}. Ask ${issuer.name} for the current version.`} />
       )}

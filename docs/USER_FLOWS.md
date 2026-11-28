@@ -1,6 +1,6 @@
 # User flows: where to click and what should happen
 
-This is the reference walkthrough of Mizizi, written for teammates and their AI agents. If a screen does something different from what's written here, treat it as a bug. Don't treat it as a new way the product works. If you change a flow on purpose, update this file in the same PR.
+This is the reference walkthrough of Mizizi Trace, written for teammates and their AI agents. If a screen does something different from what's written here, treat it as a bug. Don't treat it as a new way the product works. If you change a flow on purpose, update this file in the same PR.
 
 It was last walked end to end in a real browser on **28 Nov 2026** against a freshly seeded database.
 
@@ -206,7 +206,7 @@ Flow 14 Live SMS with one phone ───────── SMS server
 2. Fill:
    - **Graded lot:** `AA-26-121`
    - **Channel:** `NCE auction`
-   - **Buyer (licensed dealer):** `Kahawa Export Ltd · on Mizizi`
+   - **Buyer (licensed dealer):** `Kahawa Export Ltd · on Mizizi Trace`
    - **Kg:** `1000`. This is a part of the lot.
    - **USD per kg:** `6.20`
    - **Date:** today
@@ -343,7 +343,7 @@ The seeded run **PR-0112** (lot P-26-117) already has 2 of 3 approvals.
 2. ✓ The page says **"Authentic and current"**, then lists issued by, issued to, product (Green coffee · HS 0901 11 · kg · Kenya), lots, plots, certificate, signed by and when, and DDS status.
 3. ✓ No farmer names, IDs or phone numbers appear anywhere.
 4. Drop the genuine `plots.geojson` into **Check a file you received**. ✓ It shows **"✓ Matches plots.geojson issued by …"** and the SHA-256. The file is hashed in the browser and never uploaded.
-5. Change one character in that file and drop it again. ✓ It shows **"✕ No match. This file was changed after it was issued, or wasn't issued through Mizizi."**
+5. Change one character in that file and drop it again. ✓ It shows **"✕ No match. This file was changed after it was issued, or wasn't issued through Mizizi Trace."**
 6. Open `/verify/AAAA-BBBB-CCCC`, a code that doesn't exist. ✓ A red **Not verified** banner says no document has that code. Drafts show the same banner, because only signed packs verify.
 
 ---

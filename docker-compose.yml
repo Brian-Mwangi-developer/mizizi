@@ -1,4 +1,4 @@
-# Mizizi — Dokploy Deployment
+# Mizizi Trace — Dokploy Deployment
 # Every value comes from Dokploy's Environment tab (bare var names below) or,
 # for local testing of this file, from a .env next to it — nothing sensitive is
 # hardcoded here. See .env.example for the full list of settings and their
@@ -23,12 +23,12 @@
 # src/server/docker-entrypoint.sh. Do not set DATABASE_URL in Dokploy.
 #
 # Configure Domains in Dokploy's UI (service name + container port):
-#   app.example.com  → service mizizi-web , port 3000
+#   mizizitrace.co.ke → service mizizi-web , port 3000
 #   sms.example.com  → service mizizi-sms , port 4010
 # Traefik labels are managed by Dokploy — do not add them here.
 #
 # NEXT_PUBLIC_APP_URL is baked into the browser bundle at build time. Set it
-# in Dokploy before building or the QR codes will encode http://localhost:3000.
+# in Dokploy before building; this Compose file defaults to https://mizizitrace.co.ke.
 #
 # EO analysis in this image uses the visible demo fallback. Live Earth Engine
 # signals require a separate Python-enabled image and are not enabled here.
@@ -39,7 +39,7 @@ services:
       context: .
       dockerfile: Dockerfile
       args:
-        NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
+        NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-https://mizizitrace.co.ke}
     image: mizizi-web
     restart: always
     expose:

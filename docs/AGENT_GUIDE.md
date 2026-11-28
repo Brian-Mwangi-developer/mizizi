@@ -1,4 +1,4 @@
-# Agent guide: working on Mizizi
+# Agent guide: working on Mizizi Trace
 
 Read this before making any change. It's for AI coding agents (Claude Code, Cursor, Copilot and others) and for the people steering them. Its job is to keep every agent on the same product, the same rules and the same code paths.
 
@@ -20,7 +20,7 @@ The screens themselves are in [`docs/DESIGN.md`](DESIGN.md).
 - **Farmers never log in.** There is no farmer account, farmer dashboard or farmer sign-up. The cooperative records farmers, and farmers get SMS.
 - **EU importers never log in.** They use the public share page `/p/<token>` and the verify page `/verify/<code>`, and nothing else.
 - **Coffee only.** Use coffee terms (cherry, parchment, outturn, grade, NCE). Don't make it generic for "produce", and don't add avocado.
-- **Mizizi doesn't file the DDS.** It produces the files. The EU operator files the DDS in TRACES.
+- **Mizizi Trace doesn't file the DDS.** It produces the files. The EU operator files the DDS in TRACES.
 - **The miller doesn't sell.** The marketing agent or the cooperative records the sale; the miller only issues the outturn.
 
 ### Data integrity
@@ -40,7 +40,7 @@ The screens themselves are in [`docs/DESIGN.md`](DESIGN.md).
 - **Use sonner toasts** (`toast.success`, `toast.error`) for action results. A toast says what happened and what comes next.
 - **`motion` is for the landing page only.**
 - **Copy style.** No em dashes or hyphens used as dashes in UI copy, no badges on the landing page, no exclamation marks, and plain sentences.
-- **Keep the brand name in `src/lib/brand.ts` only.** Never hard-code "Mizizi" in components.
+- **Keep the brand name in `src/lib/brand.ts` only.** Never hard-code "Mizizi Trace" in components.
 
 ### The server (`src/server`)
 
