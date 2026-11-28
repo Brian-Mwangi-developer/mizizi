@@ -1,0 +1,6 @@
+# Only the server goes into the image.
+*
+!src/server/package.json
+!src/server/tsconfig.json
+!src/server/tsconfig.build.json
+!src/server/src/**

@@ -39,7 +39,7 @@ export function SignPanel({ packId, ready, blocker }: { packId: string; ready: b
                   const r = await sendSignCodeAction(packId);
                   if (!r.ok) return void toast.error(r.error);
                   setSent(true);
-                  toast.info("Signing code sent", { description: r.devCode ? `SMS isn't connected in this local build. Your code is ${r.devCode}.` : "Check your phone." , duration: 15000 });
+                  toast.info("Signing code sent", { description: r.devCode ? `Shown here in local builds. Your code is ${r.devCode}.` : "Check your phone." , duration: 15000 });
                 })
               }
             >

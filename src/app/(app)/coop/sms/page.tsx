@@ -17,14 +17,35 @@ export default function Page() {
   );
 }
 
-const KIND = { receipt: "Delivery receipt", statement: "Statement", payout: "Payout statement", sign_code: "Signing code" } as const;
+const KIND = { receipt: "Delivery receipt", statement: "Statement", payout: "Payout statement", sign_code: "Signing code", test: "Test message" } as const;
+
+type Row = Awaited<ReturnType<typeof smsLog>>[number];
+
+/** Status as the SMS server recorded it, with the reason when a message didn't go out. */
+function SmsStatus({ m }: { m: Row }) {
+  const label = KIND[m.kind];
+  switch (m.status) {
+    case "delivered":
+      return <Status tone="ok" plain>{label} · delivered</Status>;
+    case "sent":
+      return <Status tone="ok" plain>{label} · sent{m.cost ? ` · ${m.cost}` : ""}</Status>;
+    case "sending":
+      return <Status tone="info" plain>{label} · sending</Status>;
+    case "queued":
+      return <Status tone="neutral" plain>{label} · queued{m.error ? `, ${m.error.toLowerCase()}` : ""}</Status>;
+    case "failed":
+      return <Status tone="err" plain className="whitespace-normal">{label} · failed: {m.error}</Status>;
+    default:
+      return <Status tone="neutral" plain className="whitespace-normal">{label} · not sent: {m.error ?? "skipped"}</Status>;
+  }
+}
 
 async function Sms() {
   const ctx = await requireOrg("cooperative");
   const rows = await smsLog(ctx.org.id);
   return (
     <div className="space-y-6">
-      <PageHeader title="SMS outbox" description="What members receive. Africa's Talking isn't connected in this build, so messages are kept here instead of being sent. Swahili first; members can reply SHIDA to raise a query." />
+      <PageHeader title="SMS outbox" description="What members receive. Messages are queued here and sent by the Mizizi server through Africa's Talking; each one shows whether it went out. Swahili first; members can reply SHIDA to raise a query." />
       <Panel flush>
         <ul className="divide-y">
           {rows.map((m) => (
@@ -34,7 +55,7 @@ async function Sms() {
                 <p className="text-xs text-muted-foreground">{dateTime(m.at)}</p>
               </div>
               <p className="rounded-lg bg-muted px-3 py-2 font-mono text-[12.5px] leading-relaxed">{m.body}</p>
-              <Status tone="neutral" plain>{KIND[m.kind]} · not sent (local)</Status>
+              <div className="md:max-w-[260px] md:text-right"><SmsStatus m={m} /></div>
             </li>
           ))}
           {!rows.length ? <li className="px-5 py-10 text-center text-sm text-muted-foreground">No messages yet. Record a delivery to send a receipt.</li> : null}

@@ -12,7 +12,14 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // The SMS/background server is its own package with its own tooling. Next.js must never touch it.
+    "src/server/**",
   ]),
+  {
+    rules: {
+      "no-restricted-imports": ["error", { patterns: [{ group: ["@/server", "@/server/*", "**/server/src/*", "**/src/server/*"], message: "src/server is a separate Node service. The web app talks to it only through the sms_outbox table." }] }],
+    },
+  },
 ]);
 
 export default eslintConfig;

@@ -260,14 +260,29 @@ export const accessLog = pgTable(
 );
 
 /** Messages that would go out by SMS (Africa's Talking). Locally they're kept here so you can read them. */
-export const smsOutbox = pgTable("sms_outbox", {
-  id: id(),
-  orgId: text("org_id").references(() => organization.id, { onDelete: "cascade" }),
-  to: text("to").notNull(),
-  body: text("body").notNull(),
-  kind: text("kind", { enum: ["receipt", "statement", "payout", "sign_code"] }).notNull(),
-  at: created(),
-});
+/**
+ * Every SMS the platform sends. The web app only queues rows here; the separate SMS server
+ * (`sms-server/`) picks them up, sends them through Africa's Talking and records the result.
+ */
+export const smsOutbox = pgTable(
+  "sms_outbox",
+  {
+    id: id(),
+    orgId: text("org_id").references(() => organization.id, { onDelete: "cascade" }),
+    to: text("to").notNull(),
+    body: text("body").notNull(),
+    kind: text("kind", { enum: ["receipt", "statement", "payout", "sign_code", "test"] }).notNull(),
+    /** queued → sending → sent → delivered, or failed / skipped (demo allowlist, not a phone number). */
+    status: text("status", { enum: ["queued", "sending", "sent", "delivered", "failed", "skipped"] }).notNull().default("queued"),
+    attempts: integer("attempts").notNull().default(0),
+    providerId: text("provider_id"),
+    cost: text("cost"),
+    error: text("error"),
+    sentAt: timestamp("sent_at", { withTimezone: true }),
+    at: created(),
+  },
+  (t) => [index("sms_outbox_status_idx").on(t.status, t.at), index("sms_outbox_provider_idx").on(t.providerId)],
+);
 
 /* ───────────── Exporter side ───────────── */
 

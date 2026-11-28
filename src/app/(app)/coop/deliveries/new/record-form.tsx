@@ -137,7 +137,7 @@ export function RecordForm() {
       const r = await recordDeliveryAction(item);
       if (!r.ok) return void toast.error(r.error);
       setLastSms(r.sms);
-      toast.success(`Saved · receipt ${r.receiptNo}`, { description: `${member.name}, ${kgValue} kg. SMS receipt sent.` });
+      toast.success(`Saved · receipt ${r.receiptNo}`, { description: `${member.name}, ${kgValue} kg. SMS receipt queued for sending.` });
       reset();
     });
   }

@@ -16,7 +16,12 @@
     "db:seed": "tsx --tsconfig tsconfig.scripts.json scripts/seed.ts",
     "db:reset": "tsx --tsconfig tsconfig.scripts.json scripts/reset.ts && pnpm db:migrate && pnpm db:seed",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "server:dev": "pnpm --filter mizizi-server dev",
+    "server:start": "pnpm --filter mizizi-server start",
+    "server:test": "pnpm --filter mizizi-server test",
+    "server:typecheck": "pnpm --filter mizizi-server typecheck",
+    "sms:test": "pnpm --filter mizizi-server sms:test"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

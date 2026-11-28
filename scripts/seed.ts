@@ -207,6 +207,8 @@ async function main() {
   // A recognisable member for walkthroughs.
   kag.farmers[0].name = "Wanjiku Kamau";
   kag.farmers[0].memberNo = "GK-04127";
+  // For live SMS demos: put the presenter's own number on Wanjiku, so her receipts and statements reach a real phone.
+  if (process.env.SEED_DEMO_PHONE) kag.farmers[0].phone = process.env.SEED_DEMO_PHONE.replace(/\s+/g, "").replace(/^0/, "+254").replace(/^254/, "+254");
   kag.plots.filter((p) => p.farmerId === kag.farmers[0].id).forEach((p, i) => (p.code = `GK-04127-${"AB"[i]}`));
   for (const g of [kag, gik, ich, oth]) {
     await insertMany(S.farmer, g.farmers);
@@ -283,7 +285,7 @@ async function main() {
   await db.insert(S.smsOutbox).values(
     lastKag.map((d) => {
       const f = kag.farmers.find((x) => x.id === d.farmerId)!;
-      return { orgId: gikanda, to: f.phone, kind: "receipt" as const, at: d.deliveredAt, body: `Gikanda: Umepeleka ${d.kgCherry}kg cherry ${iso(d.deliveredAt)}, Kagumoini. Risiti ${d.receiptNo}. Kosa? Jibu SHIDA.` };
+      return { orgId: gikanda, to: f.phone, kind: "receipt" as const, status: "sent" as const, sentAt: d.deliveredAt, at: d.deliveredAt, body: `Gikanda: Umepeleka ${d.kgCherry}kg cherry ${iso(d.deliveredAt)}, Kagumoini. Risiti ${d.receiptNo}. Kosa? Jibu SHIDA.` };
     }),
   );
 
