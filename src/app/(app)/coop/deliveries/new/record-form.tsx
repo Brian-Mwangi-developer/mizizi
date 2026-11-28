@@ -151,7 +151,7 @@ export function RecordForm() {
         </div>
       ) : null}
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="space-y-5">
           <section className="rounded-[14px] border bg-card p-5">
             <p className="mb-3 text-[11.5px] font-semibold tracking-[0.1em] text-faint uppercase">1 · Member</p>

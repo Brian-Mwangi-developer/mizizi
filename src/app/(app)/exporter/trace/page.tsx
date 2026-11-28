@@ -89,7 +89,7 @@ async function Trace({ searchParams }: { searchParams: Promise<Record<string, st
               )
             }
           />
-          <div className="grid gap-4 lg:grid-cols-[400px_minmax(0,1fr)]">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[400px_minmax(0,1fr)]">
             <div className="space-y-4">
               {t.lineages.map((l) => (
                 <Panel key={l.sale.id} eyebrow="Chain of custody" title={l.graded.code}>

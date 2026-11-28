@@ -53,7 +53,7 @@ async function Run({ params }: { params: Promise<{ id: string }> }) {
         <Metric label="Premium passed on" value={kesShort(sum("premiumKes"))} foot={`${pct(r.premiumFarmerShare)} of the traceability premium`} />
         <Metric label={r.status === "paid" ? "Sale to payout" : "Days since sale"} value={daysSince} unit="days" foot="Target 14 days" tone={daysSince > 14 ? "warn" : undefined} />
       </div>
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
         <Panel title="Members in this run" flush>
           <TableWrap>
             <Table>

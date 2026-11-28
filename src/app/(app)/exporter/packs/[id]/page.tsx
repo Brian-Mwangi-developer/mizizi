@@ -60,7 +60,7 @@ async function Pack({ params }: { params: Promise<{ id: string }> }) {
       />
       {p.status === "superseded" ? <p className="rounded-xl bg-warn-soft px-4 py-3 text-sm text-warn">▲ A newer version of this pack exists. This version stays verifiable, and scanning its QR code shows it as superseded.</p> : null}
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_400px]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_400px]">
         <div className="space-y-4">
           <Panel title="Lots in this shipment" flush>
             <TableWrap>

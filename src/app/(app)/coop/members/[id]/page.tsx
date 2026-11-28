@@ -34,7 +34,7 @@ async function Member({ params }: { params: Promise<{ id: string }> }) {
   return (
     <div className="space-y-6">
       <PageHeader eyebrow={`Member · ${m.factory}`} title={f.name} description={<><Id>{f.memberNo}</Id> · {f.phone.slice(0, 7)}···{f.phone.slice(-3)} · member does not use the app; statements go by SMS.</>} />
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Panel eyebrow="Consent" title="Plot data sharing">
           <ConsentSwitch farmerId={f.id} initial={f.consentPlotSharing} disabled={!manager} />
           <p className="mt-3 text-[13px] text-muted-foreground">{f.consentAt ? `Last recorded ${date(f.consentAt)}.` : "Not recorded yet."} Only plot codes, geometry and kilograms are shared with buyers, never ID or phone numbers.</p>
@@ -58,7 +58,7 @@ async function Member({ params }: { params: Promise<{ id: string }> }) {
           )}
         </Panel>
       </div>
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
         <PlotMap plots={m.plots.map((p) => ({ id: p.id, code: p.code, lat: p.lat, lon: p.lon, polygon: p.polygon, status: p.geometryType === "none" ? "unchecked" : p.checkStatus, highlight: true }))} height={300} caption="plots" />
         <Panel title="Plots" flush>
           <ul className="divide-y">

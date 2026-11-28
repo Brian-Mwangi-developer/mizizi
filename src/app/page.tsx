@@ -42,7 +42,7 @@ export default function Landing() {
             <Link href="/verify" className="hover:text-white">Verify a document</Link>
           </div>
           <div className="ml-auto flex items-center gap-2">
-            <Link href="/sign-in" className="hidden h-10 items-center rounded-full px-4 text-[14.5px] font-medium text-white hover:bg-white/10 sm:inline-flex">
+            <Link href="/sign-in" className="inline-flex h-10 items-center rounded-full px-3 text-[14.5px] font-medium text-white hover:bg-white/10 sm:px-4">
               Sign in
             </Link>
             <Link href="/apply" className="inline-flex h-10 items-center rounded-full bg-white px-5 text-[14.5px] font-semibold text-[#0F2E2B] hover:bg-white/90">
@@ -240,7 +240,7 @@ export default function Landing() {
 
       {/* Farmers */}
       <section className="mx-auto max-w-[1240px] px-5 py-24 md:px-8 md:py-32">
-        <div className="grid gap-12 lg:grid-cols-[480px_minmax(0,1fr)] lg:gap-20">
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-[480px_minmax(0,1fr)] lg:gap-20">
           <Reveal className="relative aspect-square overflow-hidden rounded-[24px]">
             <Image src={handPicking} alt="A hand picking ripe red coffee cherries from the branch" placeholder="blur" fill sizes="(min-width: 1024px) 480px, 100vw" className="object-cover" />
           </Reveal>

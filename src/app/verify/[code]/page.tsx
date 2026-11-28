@@ -42,7 +42,7 @@ async function Verify({ params }: { params: Promise<{ code: string }> }) {
       ) : (
         <Banner tone="warn" title="Superseded: don't rely on this copy" body={`You scanned version ${pack.version} of ${pack.code}. It was replaced by version ${latest.version}${latest.generatedAt ? ` on ${dateTime(latest.generatedAt)}` : ""}. Ask ${issuer.name} for the current version.`} />
       )}
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
         <Panel eyebrow="What this document says" title={`EUDR evidence pack ${pack.code} · version ${pack.version}`}>
           <Kv k="Issued by" v={`${issuer.name} · ${issuer.licenceType ?? "licensed dealer"}`} />
           <Kv k="Issued to" v={`${pack.operatorName}, ${pack.operatorCountry}`} />

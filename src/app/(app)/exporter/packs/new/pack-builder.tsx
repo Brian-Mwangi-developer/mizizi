@@ -25,7 +25,7 @@ export function PackBuilder({ lots, preselected }: { lots: Lot[]; preselected: s
 
   return (
     <form
-      className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_400px]"
+      className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_400px]"
       onSubmit={(e) => {
         e.preventDefault();
         const fd = new FormData(e.currentTarget);

@@ -55,7 +55,7 @@ async function Shared({ params }: { params: Promise<{ token: string }> }) {
           <Metric label="Deforestation checks" value={`${d.totals.clear} / ${d.totals.plots}`} foot="Clear after 31 Dec 2020" tone="ok" />
           <Metric label="HS code" value="0901 11" foot="Coffee, not roasted" />
         </div>
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_400px]">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_400px]">
           <PlotMap plots={d.plots.map((p, i) => ({ id: `${i}`, code: p.code, lat: p.lat, lon: p.lon, polygon: p.polygon, status: p.checkStatus }))} height={440} caption="plot locations in this pack" />
           <div className="space-y-4">
             <Panel title="Files" flush>

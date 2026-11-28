@@ -60,7 +60,7 @@ async function Overview() {
         <Metric label="Plots EUDR ready" value={`${num(o.plots.ready)} / ${num(o.plots.total)}`} icon={ShieldCheck} foot={`${o.plots.unmapped} unmapped · ${o.plots.recheck} to re-check`} tone={o.plots.unmapped ? "warn" : "ok"} />
         <Metric label="Sale to payout" value={o.avgDays ?? "–"} unit="days" icon={Clock} foot="Average over paid runs · target 14" />
       </div>
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_400px]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_400px]">
         <Panel eyebrow="Intake" title="Cherry by month">
           <div className="flex h-52 items-end gap-3 sm:gap-5" role="img" aria-label="Cherry received by month">
             {o.monthly.map((m, i) => (

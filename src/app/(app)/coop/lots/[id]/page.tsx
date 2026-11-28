@@ -85,7 +85,7 @@ async function Lot({ params }: { params: Promise<{ id: string }> }) {
         ) : null}
       </Panel>
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_400px]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_400px]">
         {d.outturn ? (
           <Panel eyebrow="Outturn statement" title={`${d.outturn.millName} · ${d.outturn.statementNo}`} action={<span className="text-sm text-muted-foreground">{day(d.outturn.milledOn)}</span>} flush>
             <TableWrap>
@@ -181,7 +181,7 @@ async function Lot({ params }: { params: Promise<{ id: string }> }) {
         </Panel>
       ) : null}
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
         <div className="space-y-3">
           <PlotMap plots={d.plots.map((p) => ({ id: p.id, code: p.code, lat: p.lat, lon: p.lon, polygon: p.polygon, status: p.geometryType === "none" ? "unchecked" : p.checkStatus }))} height={420} caption="contributing plots" />
           <MapLegend />
