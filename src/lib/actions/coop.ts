@@ -1,6 +1,7 @@
 "use server";
 
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
+import { analyzePolygon, encodeAnalysis, normalizePolygon, type EoAnalysis } from "@/lib/eo/analysis";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/db";
@@ -271,6 +272,47 @@ export async function updatePlotAction(input: z.input<typeof plotSchema>): Promi
   return { ok: true };
 }
 
+const analyzeSchema = z.object({
+  plotId: z.string(),
+  areaHa: z.coerce.number().positive("Enter the plot area before running the analysis").max(500),
+  polygon: z.array(z.tuple([z.coerce.number(), z.coerce.number()])).min(3, "Add at least three corners"),
+});
+
+/** Save a plot polygon and run an advisory EO analysis. The reviewer still decides the EUDR check. */
+export async function analyzePlotPolygonAction(input: z.input<typeof analyzeSchema>): Promise<Result<{ analysis: EoAnalysis }>> {
+  const ctx = await coop(canManageLots);
+  if ("error" in ctx) return fail(ctx.error);
+  const p = analyzeSchema.safeParse(input);
+  if (!p.success) return fail(p.error.issues[0].message);
+  const [pl] = await db.select().from(plot).where(and(eq(plot.id, p.data.plotId), eq(plot.orgId, ctx.org.id)));
+  if (!pl) return fail("Plot not found.");
+  let polygon: [number, number][];
+  try {
+    polygon = normalizePolygon(p.data.polygon);
+  } catch (error) {
+    return fail(error instanceof Error ? error.message : "Check the polygon corners.");
+  }
+  const analysis = await analyzePolygon({ plotCode: pl.code, areaHa: p.data.areaHa, polygon });
+  const vertices = polygon.slice(0, -1);
+  const lat = Math.round((vertices.reduce((s, v) => s + v[1], 0) / vertices.length) * 1e6) / 1e6;
+  const lon = Math.round((vertices.reduce((s, v) => s + v[0], 0) / vertices.length) * 1e6) / 1e6;
+  await db
+    .update(plot)
+    .set({
+      lat,
+      lon,
+      polygon,
+      geometryType: "polygon",
+      checkSource: encodeAnalysis(analysis),
+      checkedOn: analysis.observedAt,
+      mappedBy: pl.mappedBy ?? `${ctx.user.name} · polygon`,
+    })
+    .where(eq(plot.id, pl.id));
+  await db.insert(accessLog).values({ coopOrgId: ctx.org.id, actorName: `${ctx.user.name} (co-op)`, action: "Ran advisory EO analysis on plot polygon", subject: pl.code, farmerCount: 1, basis: "own_record" });
+  revalidatePath("/coop", "layout");
+  return { ok: true, analysis };
+}
+
 export async function setConsentAction(input: { farmerId: string; plotSharing: boolean }): Promise<Result> {
   const ctx = await coop(canManageLots);
   if ("error" in ctx) return fail(ctx.error);
@@ -467,4 +509,46 @@ export async function preparePayoutAction(input: z.input<typeof runSchema>): Pro
   });
   revalidatePath("/coop", "layout");
   return { ok: true, id, code, lines: lines.length };
+}
+
+/* ───────── Satellite deforestation check (Whisp) ───────── */
+
+/**
+ * Run the EUDR deforestation check on plots: one plot, or every mapped plot that isn't clear yet (up to 100).
+ * The verdict, its indicators and the provider's version are stored as evidence; a person can still override it.
+ */
+export async function runSatelliteCheckAction(input: { plotIds?: string[]; all?: boolean } = {}): Promise<Result<{ checked: number; clear: number; recheck: number; flagged: number }>> {
+  const ctx = await coop(canManageLots);
+  if ("error" in ctx) return fail(ctx.error);
+  const { checkPlots, whispConfigured } = await import("@/lib/forest/whisp");
+  if (!whispConfigured()) return fail("The satellite check isn't connected yet. Add WHISP_API_KEY (free at whisp.openforis.org/register).");
+  const where = input.plotIds?.length
+    ? and(eq(plot.orgId, ctx.org.id), inArray(plot.id, input.plotIds.slice(0, 100)))
+    : input.all
+      ? and(eq(plot.orgId, ctx.org.id), sql`${plot.geometryType} <> 'none'`)
+      : and(eq(plot.orgId, ctx.org.id), sql`${plot.geometryType} <> 'none'`, sql`${plot.checkStatus} <> 'clear'`);
+  // 500 is Whisp's limit for one synchronous request.
+  const rows = await db.select({ id: plot.id, code: plot.code, lat: plot.lat, lon: plot.lon, polygon: plot.polygon, geometryType: plot.geometryType }).from(plot).where(where).limit(500);
+  const located = rows.filter((r) => r.geometryType !== "none");
+  if (!located.length) return fail(rows.length ? "Map the plot first: a check needs its location." : "Every mapped plot is already clear.");
+  let results;
+  try {
+    results = await checkPlots(located);
+  } catch (e) {
+    return fail((e as Error).message);
+  }
+  const today = new Date(Date.now() + 3 * 3600_000).toISOString().slice(0, 10);
+  await db.transaction(async (tx) => {
+    for (const r of results) {
+      const after = r.evidence.disturbanceAfter2020 === null ? "" : r.evidence.disturbanceAfter2020 ? ", disturbance after 2020" : ", no disturbance after 2020";
+      await tx
+        .update(plot)
+        .set({ checkStatus: r.status, checkSource: `Whisp satellite check (FAO / Forest Data Partnership; EU JRC forest map 2020): risk ${r.evidence.risk}${after}`, checkedOn: today, checkEvidence: r.evidence })
+        .where(and(eq(plot.id, r.plotId), eq(plot.orgId, ctx.org.id)));
+    }
+    await tx.insert(accessLog).values({ coopOrgId: ctx.org.id, actorName: `${ctx.user.name} (co-op)`, action: "Ran satellite deforestation check (Whisp)", subject: results.length === 1 ? (located.find((p) => p.id === results[0]!.plotId)?.code ?? "1 plot") : `${results.length} plots`, farmerCount: results.length, basis: "own_record" });
+  });
+  revalidatePath("/coop", "layout");
+  const count = (s: string) => results.filter((r) => r.status === s).length;
+  return { ok: true, checked: results.length, clear: count("clear"), recheck: count("recheck"), flagged: count("flagged") };
 }

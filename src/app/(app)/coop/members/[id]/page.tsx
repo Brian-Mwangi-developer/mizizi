@@ -69,8 +69,8 @@ async function Member({ params }: { params: Promise<{ id: string }> }) {
                   <Id className="font-semibold">{p.code}</Id>
                   <span className="block text-[13px] text-muted-foreground">{p.name} · {p.areaHa} ha · {p.geometryType === "none" ? "no location" : p.geometryType}</span>
                 </span>
-                {p.geometryType === "none" ? <Status tone="err">Not mapped</Status> : p.checkStatus === "clear" ? <Status tone="ok">Clear</Status> : p.checkStatus === "unchecked" ? <Status tone="neutral">Not checked</Status> : <Status tone="warn">Re-check</Status>}
-                {manager ? <PlotEditButton plot={{ id: p.id, code: p.code, lat: p.lat, lon: p.lon, areaHa: p.areaHa, geometryType: p.geometryType, checkStatus: p.checkStatus }} /> : null}
+                {p.geometryType === "none" ? <Status tone="err">Not mapped</Status> : p.checkStatus === "clear" ? <Status tone="ok">Clear</Status> : p.checkStatus === "unchecked" ? <Status tone="neutral">Not checked</Status> : p.checkStatus === "flagged" ? <Status tone="err">Flagged</Status> : <Status tone="warn">Re-check</Status>}
+                {manager ? <PlotEditButton plot={{ id: p.id, code: p.code, lat: p.lat, lon: p.lon, areaHa: p.areaHa, geometryType: p.geometryType, polygon: p.polygon, checkStatus: p.checkStatus }} satellite={p.checkEvidence} satelliteReady={!!process.env.WHISP_API_KEY} /> : null}
               </li>
             ))}
           </ul>

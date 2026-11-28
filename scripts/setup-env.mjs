@@ -23,6 +23,10 @@ const wanted = [
   ["BETTER_AUTH_URL", "http://localhost:3000"],
   ["NEXT_PUBLIC_APP_URL", "http://localhost:3000"],
   ["SEED_PASSWORD", "Mizizi.Demo.2026"],
+  // Optional. Google Maps JavaScript API key (restricted to your site). Empty = maps fall back to a drawn plot sketch.
+  ["NEXT_PUBLIC_GOOGLE_MAPS_API_KEY", ""],
+  // Optional. Whisp (FAO) satellite deforestation check; free key at https://whisp.openforis.org/register
+  ["WHISP_API_KEY", ""],
 ];
 
 let out = current.trimEnd();

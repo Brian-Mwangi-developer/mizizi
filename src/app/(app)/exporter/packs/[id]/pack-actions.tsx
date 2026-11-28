@@ -1,6 +1,6 @@
 "use client";
 
-import { Copy, FilePlus2, ShieldCheck } from "lucide-react";
+import { Copy, FilePlus2, Printer, ShieldCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -122,5 +122,31 @@ export function CopyLink({ url }: { url: string }) {
         <Copy />
       </Button>
     </div>
+  );
+}
+
+type PrintLabel = { code: string; kg: number };
+
+export function PrintLabelsButton({ labels, verifyCode, packCode, version, qr }: { labels: PrintLabel[]; verifyCode: string; packCode: string; version: number; qr: string | null }) {
+  const kg = (n: number) => `${n.toLocaleString("en-GB", { maximumFractionDigits: 1 })} kg`;
+  return (
+    <>
+      <Button variant="outline" className="h-9" disabled={!qr || !labels.length} onClick={() => window.print()}>
+        <Printer /> Print 40×50 labels
+      </Button>
+      {qr ? (
+        <div className="print-labels-sheet" aria-hidden>
+          {labels.map((label, i) => (
+            <article className="print-label" key={`${label.code}-${i}`}>
+              <div className="print-label-head"><span>MIZIZI</span><span>SCAN TO VERIFY</span></div>
+              <div className="print-label-code">{label.code}</div>
+              <div className="print-label-qr" style={{ backgroundImage: `url("${qr}")`, backgroundSize: "contain", backgroundPosition: "center", backgroundRepeat: "no-repeat" }} />
+              <div className="print-label-code-line">{verifyCode}</div>
+              <div className="print-label-foot">{packCode} v{version} · {kg(label.kg)} · /verify</div>
+            </article>
+          ))}
+        </div>
+      ) : null}
+    </>
   );
 }

@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { db } from "@/db";
 import { findTraceTarget, purchasedLots, traceSales } from "@/lib/data/exporter";
+import { EO_EVIDENCE_NOTE, eoEvidenceForPlots } from "@/lib/eo/evidence";
 import { day, kg, num, usd } from "@/lib/format";
 import { logPackAccess } from "@/lib/packs/generate";
 import { requireOrg } from "@/lib/session";
@@ -31,6 +32,7 @@ async function Trace({ searchParams }: { searchParams: Promise<Record<string, st
   const target = q ? await findTraceTarget(ctx.org.id, q) : null;
   const t = target ? await traceSales(target.saleIds) : null;
   const suggestions = q && target ? [] : (await purchasedLots(ctx.org.id)).slice(0, 6);
+  const eo = t && t.lineages.length ? eoEvidenceForPlots(t.plots.map((p) => p.plot.code)) : [];
 
   if (t && t.lineages.length) {
     // Each trace is recorded in the cooperative's access log, so it can tell members who opened their data.
@@ -162,6 +164,39 @@ async function Trace({ searchParams }: { searchParams: Promise<Record<string, st
                   </Table>
                 </TableWrap>
                 {t.plots.length > 50 ? <p className="border-t px-5 py-3 text-sm text-muted-foreground">and {t.plots.length - 50} more plots, all included in the GeoJSON.</p> : null}
+              </Panel>
+              <Panel title="EO model evidence" action={<span className="text-xs text-muted-foreground">Advisory only</span>} flush>
+                {eo.length ? (
+                  <>
+                    <TableWrap>
+                      <Table>
+                        <TableHeader>
+                          <TableRow>
+                            <TableHead className="pl-5">Plot</TableHead>
+                            <TableHead>Source</TableHead>
+                            <TableHead className="text-right">Coffee 2024</TableHead>
+                            <TableHead>Forest loss after 2020</TableHead>
+                            <TableHead className="pr-5">JRC 2020</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {eo.slice(0, 20).map((e) => (
+                            <TableRow key={`${e.plotCode}:${e.sourceDataset}:${e.observedAt}`}>
+                              <TableCell className="pl-5"><Id>{e.plotCode}</Id></TableCell>
+                              <TableCell className="text-muted-foreground">{e.sourceDataset}</TableCell>
+                              <TableCell className="text-right tabular">{e.coffeeProb2024.toFixed(3)}</TableCell>
+                              <TableCell>{e.deforestationAfter2020 ? <Status tone="warn" plain>Detected</Status> : <Status tone="ok" plain>Not detected</Status>}</TableCell>
+                              <TableCell className="pr-5">{e.gfc2020Available ? "Read" : "No pixel"}</TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    </TableWrap>
+                    <p className="border-t px-5 py-3 text-xs text-faint">{EO_EVIDENCE_NOTE}</p>
+                  </>
+                ) : (
+                  <p className="px-5 py-5 text-sm text-muted-foreground">No model evidence is attached to these plot codes. The 2020 check above remains a human reviewer record.</p>
+                )}
               </Panel>
             </div>
           </div>

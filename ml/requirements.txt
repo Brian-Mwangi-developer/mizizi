@@ -1,0 +1,6 @@
+earthengine-api
+huggingface_hub
+joblib
+modal>=1.6
+numpy
+scikit-learn

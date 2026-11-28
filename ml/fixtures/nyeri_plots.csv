@@ -1,0 +1,13 @@
+plot_code,lat,lon,area_ha,geometry_type,check_status,consent_plot_sharing,coffee_source_factory,production_from,production_to
+NYE-KAG-001,-0.42110,36.98740,0.82,point,clear,true,Kaguru Factory,2025-10-01,2025-12-20
+NYE-KAG-002,-0.41094,36.97512,1.10,point,clear,true,Kaguru Factory,2025-10-04,2025-12-18
+NYE-KAG-003,-0.43321,37.00188,2.40,point,recheck,true,Kaguru Factory,2025-10-02,2025-12-19
+NYE-GIK-001,-0.40120,36.95510,0.64,point,clear,true,Gikanda Factory,2025-10-06,2025-12-16
+NYE-GIK-002,-0.38972,36.94125,1.75,point,clear,true,Gikanda Factory,2025-10-08,2025-12-15
+NYE-GIK-003,-0.41355,36.96890,0.91,point,clear,true,Gikanda Factory,2025-10-05,2025-12-17
+NYE-ICH-001,-0.44360,37.01210,1.32,point,clear,true,Ichaguru Factory,2025-10-03,2025-12-14
+NYE-ICH-002,-0.45510,37.02840,3.10,point,recheck,true,Ichaguru Factory,2025-10-07,2025-12-12
+NYE-ICH-003,-0.43020,37.00050,0.77,point,clear,true,Ichaguru Factory,2025-10-09,2025-12-13
+NYE-OTH-001,-0.55010,36.94420,0.58,point,clear,true,Othaya Factory,2025-10-11,2025-12-10
+NYE-OTH-002,-0.53880,36.92660,2.05,point,clear,true,Othaya Factory,2025-10-12,2025-12-09
+NYE-OTH-003,-0.56240,36.95910,1.44,point,clear,true,Othaya Factory,2025-10-10,2025-12-11
