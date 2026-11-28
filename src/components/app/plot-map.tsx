@@ -1,5 +1,6 @@
 import { Map as MapIcon } from "lucide-react";
 import { cn } from "cn";
+import { GooglePlotMap } from "./google-plot-map";
 
 export type MapPlot = {
   id: string;
@@ -14,10 +15,15 @@ export type MapPlot = {
 const fill: Record<MapPlot["status"], string> = { clear: "var(--primary)", recheck: "var(--warn)", flagged: "var(--destructive)", unchecked: "var(--faint)" };
 
 /**
- * Plot geometry drawn at its real coordinates. A stand-in until the Maps API is connected:
- * swap this component for a map with the same props and the plots become an overlay layer.
+ * Contributing plots on a map. With NEXT_PUBLIC_GOOGLE_MAPS_API_KEY set, this is Google Maps satellite imagery;
+ * without it (a fresh checkout, tests, an offline demo) it falls back to the plots drawn at their real coordinates.
  */
 export function PlotMap({ plots, className, height = 380, caption = "plots at their recorded coordinates" }: { plots: MapPlot[]; className?: string; height?: number; caption?: string }) {
+  if (process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY) return <GooglePlotMap plots={plots} className={className} height={height} caption={caption} />;
+  return <SketchPlotMap plots={plots} className={className} height={height} caption={caption} />;
+}
+
+function SketchPlotMap({ plots, className, height, caption }: { plots: MapPlot[]; className?: string; height: number; caption: string }) {
   const placed = plots.filter((p) => (p.polygon && p.polygon.length > 2) || (p.lat != null && p.lon != null));
   const pts = placed.flatMap((p) => (p.polygon && p.polygon.length > 2 ? p.polygon : [[p.lon!, p.lat!] as [number, number]]));
   const W = 1000;
@@ -58,7 +64,7 @@ export function PlotMap({ plots, className, height = 380, caption = "plots at th
       </svg>
       <figcaption className="absolute bottom-3 left-3 flex items-center gap-2 rounded-lg border bg-card/95 px-2.5 py-1.5 text-xs text-muted-foreground">
         <MapIcon className="size-3.5" aria-hidden />
-        Maps API slot · {placed.length} {caption}
+        {placed.length} {caption} · map key not set
       </figcaption>
     </figure>
   );

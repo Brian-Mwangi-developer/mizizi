@@ -68,6 +68,21 @@ export const farmer = pgTable(
   (t) => [uniqueIndex("farmer_member_no_uidx").on(t.orgId, t.memberNo)],
 );
 
+/** What an automated deforestation check returned for one plot, kept as evidence for the DDS. */
+export type CheckEvidence = {
+  provider: "whisp";
+  providerVersion: string;
+  checkedAt: string;
+  /** Whisp's verdict for perennial crops such as coffee: low, high, or more_info_needed. */
+  risk: string;
+  /** Forest disturbance detected after 31 Dec 2020. */
+  disturbanceAfter2020: boolean | null;
+  /** Hectares under tree cover in the EU JRC Global Forest Cover 2020 map. */
+  forest2020Ha: number | null;
+  /** Every indicator Whisp returned, unchanged. */
+  raw: Record<string, unknown>;
+};
+
 /** A coffee plot: point for ≤ 4 ha, polygon above. Coordinates are WGS84. */
 export const plot = pgTable(
   "plot",
@@ -87,6 +102,8 @@ export const plot = pgTable(
     checkStatus: text("check_status", { enum: ["clear", "recheck", "flagged", "unchecked"] }).notNull(),
     checkSource: text("check_source"),
     checkedOn: date("checked_on"),
+    /** Machine-readable evidence from an automated check (e.g. Whisp): verdict, indicators and the provider's version. */
+    checkEvidence: jsonb("check_evidence").$type<CheckEvidence>(),
     mappedBy: text("mapped_by"),
     createdAt: created(),
   },

@@ -10,12 +10,13 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
 import { updatePlotAction } from "@/lib/actions/coop";
+import { SatelliteCheckButton } from "./satellite-check";
 
 type P = { id: string; code: string; lat: number | null; lon: number | null; areaHa: number; geometryType: string; checkStatus: "clear" | "recheck" | "flagged" | "unchecked" };
 
 const LABEL = { clear: "Clear: no forest loss after 31 Dec 2020", recheck: "Needs re-check", flagged: "Flagged: possible forest loss", unchecked: "Not checked yet" } as const;
 
-export function PlotEditButton({ plot }: { plot: P }) {
+export function PlotEditButton({ plot, satelliteReady = false }: { plot: P; satelliteReady?: boolean }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState<P["checkStatus"]>(plot.checkStatus === "unchecked" ? "clear" : plot.checkStatus);
@@ -52,8 +53,14 @@ export function PlotEditButton({ plot }: { plot: P }) {
                 <Input id="lon" name="lon" inputMode="decimal" defaultValue={plot.lon ?? ""} required placeholder="36.98740" className="h-10 font-mono" />
               </Field>
             </div>
+            {plot.geometryType !== "none" ? (
+              <div className="flex items-center justify-between gap-3 rounded-xl border px-3.5 py-3">
+                <p className="text-[13px] text-muted-foreground">Check this plot against the EU 2020 forest map and forest loss since 2021.</p>
+                <SatelliteCheckButton plotIds={[plot.id]} ready={satelliteReady} label="Check by satellite" size="sm" onDone={() => setOpen(false)} />
+              </div>
+            ) : null}
             <Field>
-              <FieldLabel>Deforestation check</FieldLabel>
+              <FieldLabel>Deforestation check (by hand)</FieldLabel>
               <Select value={status} onValueChange={(v) => setStatus(v as P["checkStatus"])} items={LABEL}>
                 <SelectTrigger className="h-10 w-full data-[size=default]:h-10">
                   <SelectValue />
