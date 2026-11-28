@@ -1,0 +1,17 @@
+# Docker build context. Never send local secrets or build artifacts to Dokploy.
+.git
+.github
+.env
+.env.*
+!.env.example
+node_modules
+**/node_modules
+.next
+out
+coverage
+*.log
+*.tsbuildinfo
+Dockerfile*
+docker-compose*.yml
+docs
+ml
