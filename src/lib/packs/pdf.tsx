@@ -4,6 +4,7 @@
 import { Circle, Document, Image, Line, Page, Polygon, Rect, StyleSheet, Svg, Text, View, renderToBuffer } from "@react-pdf/renderer";
 import QRCode from "qrcode";
 import { BRAND } from "@/lib/brand";
+import { EO_EVIDENCE_NOTE } from "@/lib/eo/evidence";
 import type { PackData, PackPlot } from "./types";
 
 const C = { ink: "#18201B", ink2: "#4F574F", ink3: "#858A80", line: "#E2E0D8", paper: "#F6F5F0", pri: "#1D4F4A", deep: "#0F2E2B", soft: "#E2EEEC", ok: "#1E6B4F", warn: "#9A5B0C", warnSoft: "#FBEFD9" };
@@ -266,6 +267,17 @@ function EvidenceSummary({ p, qr }: { p: PackData; qr: string }) {
           <Text style={{ fontFamily: "Helvetica-Bold", fontSize: 8, marginBottom: 2 }}>Method</Text>
           <Text style={s.small}>Each plot is compared with forest cover at 31 December 2020 using the EU Forest Observatory map as one input. The result, the dataset and the check date are stored per plot.</Text>
         </View>
+        {p.eoEvidence.length ? (
+          <View style={{ marginTop: 8 }}>
+            <Text style={s.h2}>EO model signals</Text>
+            <Text style={[s.small, { marginBottom: 4 }]}>{EO_EVIDENCE_NOTE} Full rows and fingerprints are in eo_evidence.csv.</Text>
+            <Table
+              cols={[{ t: "Plot", w: 118, mono: true }, { t: "Coffee 2024", w: 72 }, { t: "Coffee present", w: 82 }, { t: "Forest loss after 2020" }, { t: "JRC 2020", w: 66 }]}
+              rows={p.eoEvidence.slice(0, 6).map((e) => [e.plotCode, e.coffeeProb2024.toFixed(3), e.coffeePresence2024 ? "Yes" : "No", e.deforestationAfter2020 ? "Detected" : "Not detected", e.gfc2020Available ? "Read" : "No pixel"])}
+            />
+            {p.eoEvidence.length > 6 ? <Text style={[s.small, { marginTop: 4 }]}>and {p.eoEvidence.length - 6} more rows in eo_evidence.csv.</Text> : null}
+          </View>
+        ) : null}
       </Page>
 
       {/* 4. Legality */}

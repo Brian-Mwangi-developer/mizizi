@@ -168,3 +168,19 @@
 @utility tabular {
   font-variant-numeric: tabular-nums;
 }
+
+.print-labels-sheet { display: none; }
+@media print {
+  @page { size: 40mm 50mm; margin: 0; }
+  html, body { width: 40mm !important; margin: 0 !important; padding: 0 !important; background: #fff !important; }
+  body * { visibility: hidden !important; }
+  .print-labels-sheet, .print-labels-sheet * { visibility: visible !important; }
+  .print-labels-sheet { display: block !important; position: absolute; left: 0; top: 0; width: 40mm; }
+  .print-label { width: 40mm; height: 50mm; box-sizing: border-box; padding: 2.5mm 3mm 3mm; display: flex; flex-direction: column; align-items: center; justify-content: space-between; page-break-after: always; break-after: page; background: #fff; color: #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .print-label:last-child { page-break-after: auto; break-after: auto; }
+  .print-label-head { width: 100%; display: flex; justify-content: space-between; font-size: 5.5pt; font-weight: 700; letter-spacing: 0.5pt; color: #1D4F4A; }
+  .print-label-code { width: 100%; text-align: center; font-family: var(--font-mono-face, monospace); font-size: 13pt; font-weight: 700; letter-spacing: -0.4pt; }
+  .print-label-qr { width: 28mm; height: 28mm; image-rendering: pixelated; }
+  .print-label-code-line { width: 100%; text-align: center; font-family: var(--font-mono-face, monospace); font-size: 8pt; font-weight: 700; }
+  .print-label-foot { width: 100%; border-top: 0.3pt solid #8A928F; padding-top: 1mm; text-align: center; font-size: 5.5pt; color: #4F574F; }
+}

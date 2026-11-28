@@ -1,4 +1,4 @@
-import { Download, FileText, Lock, Map as MapIcon, Table2 } from "lucide-react";
+import { Download, FileText, Lock, Map as MapIcon, QrCode, Table2 } from "lucide-react";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -26,7 +26,7 @@ export default function Page({ params }: PageProps<"/p/[token]">) {
   );
 }
 
-const ICON: Record<string, React.ComponentType<{ className?: string }>> = { "plots.geojson": MapIcon, "suppliers.csv": Table2, "mass_balance.csv": Table2, "manifest.json": Lock };
+const ICON: Record<string, React.ComponentType<{ className?: string }>> = { "batch_labels.pdf": QrCode, "batch_qr.png": QrCode, "plots.geojson": MapIcon, "suppliers.csv": Table2, "mass_balance.csv": Table2, "manifest.json": Lock };
 
 async function Shared({ params }: { params: Promise<{ token: string }> }) {
   await connection();

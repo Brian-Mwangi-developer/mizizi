@@ -1,4 +1,4 @@
-import { Download, ExternalLink, FileText, Lock, Map as MapIcon, Table2 } from "lucide-react";
+import { Download, ExternalLink, FileText, Lock, Map as MapIcon, QrCode, Table2 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -13,7 +13,7 @@ import { dateTime, kg, num } from "@/lib/format";
 import { PACK_FILES } from "@/lib/packs/generate";
 import { canSignPack } from "@/lib/roles";
 import { requireOrg } from "@/lib/session";
-import { CopyLink, NewVersionButton, SignPanel } from "./pack-actions";
+import { CopyLink, NewVersionButton, PrintLabelsButton, SignPanel } from "./pack-actions";
 
 export const metadata: Metadata = { title: "Evidence pack" };
 export const instant = false;
@@ -26,7 +26,7 @@ export default function Page({ params }: PageProps<"/exporter/packs/[id]">) {
   );
 }
 
-const ICON: Record<string, React.ComponentType<{ className?: string }>> = { "evidence_summary.pdf": FileText, "certificate.pdf": FileText, "plots.geojson": MapIcon, "suppliers.csv": Table2, "mass_balance.csv": Table2, "manifest.json": Lock };
+const ICON: Record<string, React.ComponentType<{ className?: string }>> = { "evidence_summary.pdf": FileText, "certificate.pdf": FileText, "batch_labels.pdf": QrCode, "batch_qr.png": QrCode, "plots.geojson": MapIcon, "suppliers.csv": Table2, "mass_balance.csv": Table2, "manifest.json": Lock };
 
 async function Pack({ params }: { params: Promise<{ id: string }> }) {
   const ctx = await requireOrg("exporter");
@@ -39,6 +39,7 @@ async function Pack({ params }: { params: Promise<{ id: string }> }) {
   const net = d.items.reduce((a, i) => a + i.item.kgClean, 0);
   const verifyUrl = p.verifyCode ? `${app}/verify/${p.verifyCode}` : null;
   const qr = verifyUrl ? await QRCode.toString(verifyUrl, { type: "svg", margin: 1, errorCorrectionLevel: "M", color: { dark: "#161D1B", light: "#FFFFFF" } }) : null;
+  const printQr = verifyUrl ? await QRCode.toDataURL(verifyUrl, { errorCorrectionLevel: "M", margin: 0, width: 512, color: { dark: "#000000", light: "#FFFFFF" } }) : null;
   const massOk = t.lineages.every((l) => l.checks.cherryParchment.ok && l.checks.sales.ok);
   const checks = [
     { ok: t.readiness.geolocated === t.readiness.plots, t: "Geolocation of every plot (WGS84)", d: `${t.readiness.geolocated} of ${t.readiness.plots} plots · points up to 4 ha, polygons above` },
@@ -143,7 +144,11 @@ async function Pack({ params }: { params: Promise<{ id: string }> }) {
                     {verifyUrl ? <Link href={`/verify/${p.verifyCode}`} className="inline-flex items-center gap-1 text-primary hover:underline" target="_blank">Open verification page <ExternalLink className="size-3.5" /></Link> : null}
                   </div>
                 </div>
-                <p className="mt-3 text-[13px] text-muted-foreground">The same QR is printed on every page of the report and on the certificate. Anyone can scan it to see whether this copy is authentic and current.</p>
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <PrintLabelsButton labels={d.items.map((i) => ({ code: i.gradedCode, kg: i.item.kgClean }))} verifyCode={p.verifyCode ?? ""} packCode={p.code} version={p.version} qr={printQr} />
+                  <span className="text-[12.5px] text-muted-foreground">Choose X Printer, paper 40 × 50 mm, scale 100%, margins none.</span>
+                </div>
+                <p className="mt-3 text-[13px] text-muted-foreground">One label prints per graded lot. The QR opens the live verification page, showing whether the pack is authentic and current.</p>
               </Panel>
               {p.status === "generated" && p.shareToken ? (
                 <Panel eyebrow="Share with the EU operator" title={p.operatorName}>

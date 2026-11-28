@@ -1,6 +1,8 @@
 import { and, eq, inArray } from "drizzle-orm";
 import type { DB } from "@/db";
 import { delivery, evidencePack, factory, farmer, gradedLot, lotDelivery, organization, outturn, packItem, parchmentLot, plot, sale } from "@/db/schema";
+import { decodeAnalysis } from "@/lib/eo/analysis";
+import { eoEvidenceForPlots, eoEvidenceFromAnalysis, type EoEvidence } from "@/lib/eo/evidence";
 import { attribute, checkCherryToParchment, checkParchmentToClean, checkSalesWithinGraded, mergeAttributions, type DeliveryInLot } from "@/lib/lineage";
 import type { MassEdge, PackData, PackLot, PackPlot } from "./types";
 
@@ -157,6 +159,15 @@ export async function loadPackData(db: DB, packId: string, appUrl: string): Prom
   const from = plots.map((p) => p.productionFrom).sort()[0] ?? "";
   const to = plots.map((p) => p.productionTo).sort().at(-1) ?? "";
   const verifyCode = pack.verifyCode ?? "";
+  const dynamicEvidence = new Map<string, EoEvidence>();
+  for (const a of merged) {
+    const r = plotById.get(a.plotId);
+    const stored = decodeAnalysis(r?.plot.checkSource);
+    if (r && stored) dynamicEvidence.set(r.plot.code, eoEvidenceFromAnalysis(stored.analysis));
+  }
+  const eoEvidence = new Map<string, EoEvidence>();
+  for (const e of eoEvidenceForPlots(plots.map((p) => p.code))) eoEvidence.set(e.plotCode, e);
+  for (const [code, evidence] of dynamicEvidence) eoEvidence.set(code, evidence);
   return {
     id: pack.id,
     code: pack.code,
@@ -175,6 +186,7 @@ export async function loadPackData(db: DB, packId: string, appUrl: string): Prom
     lots,
     plots,
     edges: uniqEdges,
+    eoEvidence: [...eoEvidence.values()],
     totals: {
       kg: Math.round(lots.reduce((s, l) => s + l.kgClean, 0) * 100) / 100,
       plots: plots.length,
