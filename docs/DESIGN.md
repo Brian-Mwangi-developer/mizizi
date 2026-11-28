@@ -137,6 +137,16 @@ The exporter attaches a one-page certificate to its shipping documents. Anyone c
 ![Superseded](design/06-verify-superseded.png)
 ![Altered](design/06-verify-altered.png)
 
+## 8. Landing page
+
+The landing page sells to both customers. It follows the habits of premium product sites (Stripe, Linear, Mercury, Aesop): one clear promise, proof in plain facts, real photography and motion only to reveal content. Brief rules: **no badges, no hyphens in the copy, no gradients**. Photos are from Pexels (`public/images/landing/CREDITS.md`). Figma page: *07 · Landing page (proposal)*.
+
+![Research](design/07-landing-research.png)
+
+| Desktop | Phone |
+|---|---|
+| ![Desktop](design/07-landing-desktop.jpg) | ![Phone](design/07-landing-phone.jpg) |
+
 ## Open items
 
 - **TRACES formats:** GeoJSON property names and the DDS field mapping must be checked against the current TRACES specification.
