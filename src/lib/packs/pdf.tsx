@@ -1,3 +1,4 @@
+/* eslint-disable jsx-a11y/alt-text -- @react-pdf/renderer Image has no alt prop */
 /* PDF documents for an evidence pack, rendered on the server with @react-pdf/renderer.
    Built-in Helvetica only supports Latin-1, so copy here avoids arrows and other symbols. */
 import { Circle, Document, Image, Line, Page, Polygon, Rect, StyleSheet, Svg, Text, View, renderToBuffer } from "@react-pdf/renderer";

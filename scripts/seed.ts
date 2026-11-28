@@ -36,7 +36,7 @@ const between = (a: number, b: number) => a + rnd() * (b - a);
 const r2 = (n: number) => Math.round(n * 100) / 100;
 const uuid = () => crypto.randomUUID();
 const day = (m: number, d: number, h = 7, min = 0) => new Date(Date.UTC(2026, m - 1, d, h - 3, min)); // EAT = UTC+3
-const iso = (d: Date) => d.toISOString().slice(0, 10);
+const iso = (d: Date) => new Date(d.getTime() + 3 * 3600_000).toISOString().slice(0, 10); // calendar date in EAT
 
 const FIRST = ["Wanjiku", "Joseph", "Mary", "Peter", "Grace", "John", "Esther", "Samuel", "Lucy", "David", "Jane", "James", "Faith", "Paul", "Ruth", "Francis", "Margaret", "Stephen", "Alice", "Charles", "Nancy", "George", "Anne", "Daniel", "Rose", "Simon", "Catherine", "Moses", "Beatrice", "Patrick", "Agnes", "Michael", "Tabitha", "Joel", "Eunice", "Kennedy", "Mercy", "Isaac", "Hellen", "Benson"];
 const LAST = ["Kamau", "Ndegwa", "Wambui", "Maina", "Wanjiru", "Mwangi", "Njeri", "Kariuki", "Gitau", "Muthoni", "Kimani", "Wairimu", "Njoroge", "Nyambura", "Macharia", "Wangari", "Githinji", "Muriuki", "Waweru", "Gachanja", "Mugo", "Karanja", "Ndirangu", "Wachira", "Mathenge", "Kinyua", "Gathoni", "Murage", "Nderitu", "Wahome"];

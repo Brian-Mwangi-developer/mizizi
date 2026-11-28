@@ -46,7 +46,9 @@ export function buildSuppliersCsv(p: PackData): string {
   for (const l of p.lots) {
     const add = (r: unknown[]) => {
       const k = r.slice(0, 2).join("|");
-      if (!seen.has(k)) (seen.add(k), rows.push(r));
+      if (seen.has(k)) return;
+      seen.add(k);
+      rows.push(r);
     };
     add(["producer_group", l.coop.name, "KE", l.coop.registrationNo, l.coop.licenceType, l.coop.licenceNo, l.coop.county, "collection and wet milling", `${l.productionFrom}..${l.productionTo}`]);
     add(["wet_mill", l.factoryName, "KE", "", "", "", l.coop.county, "pulping and drying", `${l.productionFrom}..${l.productionTo}`]);
