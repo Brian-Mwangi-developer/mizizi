@@ -42,6 +42,10 @@ await sql`select 1`.catch((e) => {
   console.error(`✕ Can't reach the database: ${e.message}`);
   process.exit(1);
 });
+server.on("error", (e: NodeJS.ErrnoException) => {
+  console.error(e.code === "EADDRINUSE" ? `✕ Port ${cfg.port} is already in use. Another Mizizi server is probably running; stop it first (lsof -ti tcp:${cfg.port}).` : `✕ ${e.message}`);
+  process.exit(1);
+});
 await outbox.start();
 server.listen(cfg.port, () =>
   log("ready", { port: cfg.port, sms: { mode: cfg.sms.mode, api: at?.api ?? "none", sandbox: cfg.at?.sandbox ?? null, sender: cfg.at?.senderId ?? null, allowlist: [...cfg.sms.allowlist].map(mask) } }),

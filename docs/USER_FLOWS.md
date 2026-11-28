@@ -35,6 +35,7 @@ Flow 10 Public verify (QR) ─────────────── anyone
 Flow 11 EU importer share page ─────────── no account
 Flow 12 New version / superseded
 Flow 13 Blocked pack (readiness gate)
+Flow 14 Live SMS with one phone ───────── SMS server
 ```
 
 ---
@@ -381,6 +382,39 @@ The seeded run **PR-0112** (lot P-26-117) already has 2 of 3 approvals.
 4. Fix it on the cooperative side: as Jane, map the two plots in Flow 8 and mark them clear. Back as Daniel, reload the pack. ✓ The requirement is ✓ and the pack can be signed.
 
 **Must not happen:** any route that signs a pack with a missing geolocation, polygon, check or consent, or with an unreconciled mass balance. The server action enforces this, not only the UI.
+
+---
+
+## Flow 14: Live SMS with one phone (the demo)
+
+**Needs:** Africa's Talking credentials in `src/server/.env`, with `SMS_MODE=demo` and `SMS_ALLOWLIST=<your number>`. See [`src/server/README.md`](../src/server/README.md).
+
+1. Reseed with your number on Wanjiku Kamau:
+
+   ```bash
+   SEED_DEMO_PHONE=+2547… pnpm db:reset
+   ```
+
+2. Start both processes, and **only one** server:
+
+   ```bash
+   pnpm server:dev   # waits for SMS
+   pnpm dev          # the web app
+   ```
+
+3. Check that `curl localhost:4010/health` shows `"mode":"demo"`, `"allowlist":1`, and `"api":"bulk"` (production) or `"api":"legacy"` (sandbox).
+4. As Mary, record a delivery for **GK-04127** (Flow 3).
+   - ✓ The toast says "SMS receipt queued for sending".
+   - ✓ Within a second or two, your phone gets "Gikanda: Umepeleka `<kg>`kg cherry leo, Kagumoini Factory … Risiti KG-26-…".
+5. As Jane, open `/coop/sms`. ✓ The top message reads "Delivery receipt · sent · KES 0.8000".
+6. Approve and send PR-0112 (Flow 7b).
+   - ✓ You get one payout statement, "Umelipwa KES … Lot P-26-117 …".
+   - ✓ The other members' statements show "not sent: Demo mode: number not on SMS_ALLOWLIST". Nobody else is texted.
+
+**If an SMS fails,** the reason appears on `/coop/sms`:
+- `401`: wrong key, or a key/username mismatch (a sandbox key needs `AT_USERNAME=sandbox`).
+- `406`: the phone blocks promotional SMS. On Safaricom, dial `*456#`, then 9, then 5, and re-enable them.
+- "Port 4010 already in use": a second server is running. Stop it with `lsof -ti tcp:4010 | xargs kill`.
 
 ---
 

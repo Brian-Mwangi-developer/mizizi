@@ -12,6 +12,7 @@ Coffee traceability for Kenyan cooperatives and licensed exporters.
 - **Design walkthrough with every screen:** [`docs/DESIGN.md`](docs/DESIGN.md)
 - **Working with an AI agent? Start here:** [`docs/AGENT_GUIDE.md`](docs/AGENT_GUIDE.md) (rules, code map, known gaps)
 - **Click-by-click user flows (the expected behaviour):** [`docs/USER_FLOWS.md`](docs/USER_FLOWS.md)
+- **SMS server (Africa's Talking), a separate service in `src/server`:** [`src/server/README.md`](src/server/README.md)
 
 ## Run it locally
 
@@ -119,7 +120,7 @@ These parts are honest stand-ins, and each one says so in the UI.
 
 | Integration | Today |
 |---|---|
-| **SMS** (Africa's Talking) | Messages go to the **SMS outbox** page. Signing codes are shown in a toast in local builds only |
+| **SMS** (Africa's Talking) | **Connected** through `src/server` (`pnpm server:dev`). In `SMS_MODE=demo`, only allowlisted numbers are texted and the rest are marked skipped on the **SMS outbox** page. Signing codes are shown in a toast in local builds |
 | **M-Pesa** (Daraja B2C) | Payout runs use **sandbox** references |
 | **Maps API** | `PlotMap` draws real coordinates as SVG; swap it for a map component with the same props |
 | **Licence review** | Done in the existing admin's review queue. Locally, the pending page has a clearly labelled "approve as reviewer" button that's disabled in production |

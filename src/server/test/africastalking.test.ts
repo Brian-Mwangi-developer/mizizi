@@ -23,15 +23,13 @@ describe("Africa's Talking SMS", () => {
     expect((calls[0]!.init.headers as Record<string, string>).apiKey).toBe("k");
   });
 
-  it("production uses the bulk endpoint with phoneNumber and senderId", async () => {
+  it("production uses the bulk endpoint with a JSON body (form-encoded gets HTTP 415)", async () => {
     const { f, calls } = fake(201, ok(102, "Queued"));
     const at = createAtSms({ username: "mizizi", apiKey: "k", senderId: "MIZIZI", api: "bulk", fetch: f });
     expect((await at.send("+254712345678", "Hi")).ok).toBe(true);
     expect(calls[0]!.url).toBe("https://api.africastalking.com/version1/messaging/bulk");
-    const body = new URLSearchParams(String(calls[0]!.init.body));
-    expect(body.get("phoneNumber")).toBe('["+254712345678"]');
-    expect(body.get("senderId")).toBe("MIZIZI");
-    expect(body.get("to")).toBeNull();
+    expect((calls[0]!.init.headers as Record<string, string>)["Content-Type"]).toBe("application/json");
+    expect(JSON.parse(String(calls[0]!.init.body))).toEqual({ username: "mizizi", message: "Hi", senderId: "MIZIZI", phoneNumbers: ["+254712345678"] });
   });
 
   it("refuses the bulk API without a sender ID", () => {
