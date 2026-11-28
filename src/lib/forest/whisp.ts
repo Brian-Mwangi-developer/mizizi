@@ -90,7 +90,9 @@ export async function checkPlots(plots: WhispPlot[]): Promise<WhispResult[]> {
 
   const features = featuresOf(env.data) ?? [];
   const ids = new Set(located.map((p) => p.id));
-  const version = (env as { version?: string }).version ?? "openforis-whisp";
+  // Results don't carry a version; /api/config does. Recorded so the evidence names the exact analysis.
+  const cfg = (await fetch(`${BASE}/api/config`, { signal: AbortSignal.timeout(10_000), cache: "no-store" }).then((r) => r.json()).catch(() => ({}))) as { openforisWhispVersion?: string };
+  const version = cfg.openforisWhispVersion ? `openforis-whisp ${cfg.openforisWhispVersion}` : "openforis-whisp";
   const at = new Date().toISOString();
 
   return features.flatMap((f, i): WhispResult[] => {
@@ -103,7 +105,7 @@ export async function checkPlots(plots: WhispPlot[]): Promise<WhispResult[]> {
       {
         plotId: id,
         status: statusFor(risk),
-        evidence: { provider: "whisp", providerVersion: String(props.whisp_version ?? version), checkedAt: at, risk, disturbanceAfter2020: yes(props.Ind_04_disturbance_after_2020), forest2020Ha: num(props.GFC_TC_2020), raw: props },
+        evidence: { provider: "whisp", providerVersion: version, checkedAt: at, risk, disturbanceAfter2020: yes(props.Ind_04_disturbance_after_2020), forest2020Ha: num(props.GFC_TC_2020), raw: props },
       },
     ];
   });

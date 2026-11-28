@@ -60,7 +60,7 @@ describe("readiness", () => {
   it("needs a polygon above 4 ha, even when a point exists", () => {
     const r = readiness([{ ...ok, areaHa: 5.2 }]);
     expect(r.ready).toBe(false);
-    expect(r.blockers).toContain("1 plot over 4 ha need a polygon");
+    expect(r.blockers).toContain("1 plot over 4 ha needs a polygon");
   });
   it("blocks unmapped plots and missing consent (low risk is not no data)", () => {
     const r = readiness([{ ...ok, geometryType: "none" }, { ...ok, id: "c", farmerConsent: false }]);

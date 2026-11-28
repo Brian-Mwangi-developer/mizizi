@@ -210,6 +210,29 @@ async function main() {
   // For live SMS demos: put the presenter's own number on Wanjiku, so her receipts and statements reach a real phone.
   if (process.env.SEED_DEMO_PHONE) kag.farmers[0].phone = process.env.SEED_DEMO_PHONE.replace(/\s+/g, "").replace(/^0/, "+254").replace(/^254/, "+254");
   kag.plots.filter((p) => p.farmerId === kag.farmers[0].id).forEach((p, i) => (p.code = `GK-04127-${"AB"[i]}`));
+  // Satellite-check demo. These coordinates were tested against Whisp (FAO) on 28 Nov 2026:
+  // the Mt Kenya forest edge squares return HIGH risk (forest in the EU 2020 map, cleared since);
+  // the Aberdares / Mt Kenya edge squares return MORE INFO NEEDED (forest present in 2020).
+  // They are seeded as "clear, recorded by hand" so the demo shows the satellite catching what a hand check missed.
+  // Kagumoini plots are untouched, so the signed evidence packs stay valid.
+  const square = (lat: number, lon: number, d = 0.0007): [number, number][] => [[lon - d, lat - d], [lon + d, lat - d], [lon + d, lat + d], [lon - d, lat + d], [lon - d, lat - d]].map(([x, y]) => [r6(x), r6(y)] as [number, number]);
+  const demoSpots: { group: typeof ich; at: [number, number] }[] = [
+    { group: ich, at: [-0.3, 37.16] }, // high
+    { group: ich, at: [-0.3, 37.17] }, // high
+    { group: ich, at: [-0.31, 37.15] }, // high
+    { group: gik, at: [-0.29, 37.16] }, // more info needed
+    { group: gik, at: [-0.32, 37.15] }, // more info needed
+    { group: gik, at: [-0.38, 36.8] }, // more info needed
+    { group: gik, at: [-0.42, 36.76] }, // more info needed
+  ];
+  const taken = new Set<string>();
+  for (const { group, at } of demoSpots) {
+    const pl = group.plots.find((x) => x.geometryType !== "none" && x.checkStatus === "clear" && x.code.endsWith("-A") && !taken.has(x.id));
+    if (!pl) continue;
+    taken.add(pl.id);
+    Object.assign(pl, { geometryType: "polygon", lat: at[0], lon: at[1], polygon: square(at[0], at[1]), areaHa: 2.41, checkSource: "Co-op field visit (recorded by hand)", mappedBy: "Co-op survey 2025" });
+  }
+
   for (const g of [kag, gik, ich, oth]) {
     await insertMany(S.farmer, g.farmers);
     await insertMany(S.plot, g.plots);

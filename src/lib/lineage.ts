@@ -126,7 +126,7 @@ export function readiness(plots: PlotForReadiness[]): Readiness {
   const blockers: string[] = [];
   const missing = plots.length - geolocated;
   if (missing) blockers.push(`${missing} plot${missing === 1 ? "" : "s"} not geolocated`);
-  if (needsPolygon) blockers.push(`${needsPolygon} plot${needsPolygon === 1 ? "" : "s"} over 4 ha need a polygon`);
+  if (needsPolygon) blockers.push(`${needsPolygon} plot${needsPolygon === 1 ? "" : "s"} over 4 ha ${needsPolygon === 1 ? "needs" : "need"} a polygon`);
   const notClear = plots.length - clear;
   if (notClear) blockers.push(`${notClear} plot${notClear === 1 ? "" : "s"} without a clear deforestation check`);
   const noConsent = plots.length - consented;

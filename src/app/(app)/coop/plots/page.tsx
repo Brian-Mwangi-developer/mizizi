@@ -31,14 +31,17 @@ async function Plots() {
   const unmapped = rows.filter((r) => r.plot.geometryType === "none");
   const needPoly = rows.filter((r) => r.plot.areaHa > 4 && r.plot.geometryType !== "polygon");
   const satelliteReady = !!process.env.WHISP_API_KEY;
-  const toCheck = Math.min(100, rows.filter((r) => r.plot.geometryType !== "none" && r.plot.checkStatus !== "clear").length);
+  const mapped = Math.min(500, rows.filter((r) => r.plot.geometryType !== "none").length);
+  const order = { flagged: 0, recheck: 1, unchecked: 2, clear: 3 } as const;
+  const checked = rows.filter((r) => r.plot.checkEvidence).sort((a, b) => order[a.plot.checkStatus] - order[b.plot.checkStatus] || a.plot.code.localeCompare(b.plot.code));
+  const lastCheck = checked.map((r) => r.plot.checkEvidence!.checkedAt).sort().at(-1);
   const attention = rows.filter((r) => r.plot.geometryType === "none" || r.plot.checkStatus !== "clear" || (r.plot.areaHa > 4 && r.plot.geometryType !== "polygon"));
   return (
     <div className="space-y-6">
       <PageHeader
         title="Plots & mapping"
         description="Plot geolocation is what makes a lot EUDR ready. A point for plots up to 4 ha, a polygon above. It must be the coffee plot, not the homestead or collection centre."
-        actions={manager ? <SatelliteCheckButton ready={satelliteReady} label={`Check ${toCheck} plots by satellite`} /> : null}
+        actions={manager ? <SatelliteCheckButton all ready={satelliteReady} label={`Check all ${mapped} mapped plots by satellite`} /> : null}
       />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Metric label="Geolocated" value={`${Math.round(((rows.length - unmapped.length) / Math.max(rows.length, 1)) * 1000) / 10}%`} foot={`${rows.length - unmapped.length} of ${rows.length} plots`} />
@@ -76,13 +79,59 @@ async function Plots() {
                     {day(r.plot.checkedOn)}
                     {r.plot.checkEvidence ? <span className="block text-xs">Satellite · risk {r.plot.checkEvidence.risk.replaceAll("_", " ")}</span> : r.plot.checkedOn ? <span className="block text-xs">Recorded by hand</span> : null}
                   </TableCell>
-                  <TableCell className="pr-5 text-right">{manager ? <PlotEditButton plot={{ id: r.plot.id, code: r.plot.code, lat: r.plot.lat, lon: r.plot.lon, areaHa: r.plot.areaHa, geometryType: r.plot.geometryType, polygon: r.plot.polygon, checkStatus: r.plot.checkStatus }} evidence={eoEvidenceForPlot(r.plot.code)} satelliteReady={satelliteReady} /> : null}</TableCell>
+                  <TableCell className="pr-5 text-right">{manager ? <PlotEditButton plot={{ id: r.plot.id, code: r.plot.code, lat: r.plot.lat, lon: r.plot.lon, areaHa: r.plot.areaHa, geometryType: r.plot.geometryType, polygon: r.plot.polygon, checkStatus: r.plot.checkStatus }} evidence={eoEvidenceForPlot(r.plot.code)} satellite={r.plot.checkEvidence} satelliteReady={satelliteReady} /> : null}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
           </Table>
         </TableWrap>
         {!attention.length ? <p className="px-5 py-10 text-center text-sm text-muted-foreground">✓ Every plot is mapped and clear.</p> : null}
+      </Panel>
+      <Panel
+        eyebrow="Satellite evidence · Whisp (FAO)"
+        title={checked.length ? `${checked.length} plots checked · ${checked.filter((r) => r.plot.checkStatus === "clear").length} clear · ${checked.filter((r) => r.plot.checkStatus === "recheck").length} for review · ${checked.filter((r) => r.plot.checkStatus === "flagged").length} flagged` : "No satellite checks yet"}
+        action={lastCheck ? <span className="text-xs text-muted-foreground">Last run {day(lastCheck.slice(0, 10))} · {checked[0]?.plot.checkEvidence?.providerVersion}</span> : null}
+        flush
+      >
+        {checked.length ? (
+          <TableWrap>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="pl-5">Plot</TableHead>
+                  <TableHead>Member</TableHead>
+                  <TableHead>Result</TableHead>
+                  <TableHead>Whisp risk (coffee)</TableHead>
+                  <TableHead>Forest loss after 2020</TableHead>
+                  <TableHead className="text-right">Tree cover 2020 (EU map)</TableHead>
+                  <TableHead>Geometry</TableHead>
+                  <TableHead className="pr-5 text-right"><span className="sr-only">Details</span></TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {checked.slice(0, 60).map((r) => {
+                  const e = r.plot.checkEvidence!;
+                  return (
+                    <TableRow key={r.plot.id}>
+                      <TableCell className="pl-5"><Id className="font-semibold">{r.plot.code}</Id></TableCell>
+                      <TableCell><Link href={`/coop/members/${r.plot.farmerId}`} className="hover:underline">{r.farmerName}</Link></TableCell>
+                      <TableCell>{r.plot.checkStatus === "clear" ? <Status tone="ok">Clear</Status> : r.plot.checkStatus === "flagged" ? <Status tone="err">Flagged</Status> : <Status tone="warn">Needs review</Status>}</TableCell>
+                      <TableCell className="capitalize">{e.risk.replaceAll("_", " ")}</TableCell>
+                      <TableCell>{e.disturbanceAfter2020 == null ? <span className="text-muted-foreground">Not reported</span> : e.disturbanceAfter2020 ? <Status tone="err" plain>Detected</Status> : <Status tone="ok" plain>None detected</Status>}</TableCell>
+                      <TableCell className="text-right tabular">{e.forest2020Ha == null ? "–" : `${e.forest2020Ha.toFixed(2)} ha`}</TableCell>
+                      <TableCell className="capitalize text-muted-foreground">{r.plot.geometryType}</TableCell>
+                      <TableCell className="pr-5 text-right">{manager ? <PlotEditButton plot={{ id: r.plot.id, code: r.plot.code, lat: r.plot.lat, lon: r.plot.lon, areaHa: r.plot.areaHa, geometryType: r.plot.geometryType, polygon: r.plot.polygon, checkStatus: r.plot.checkStatus }} satellite={e} satelliteReady={satelliteReady} /> : null}</TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          </TableWrap>
+        ) : (
+          <p className="px-5 py-10 text-center text-sm text-muted-foreground">Run the satellite check to compare each plot with the EU 2020 forest map and forest loss since 2021.</p>
+        )}
+        {checked.length > 60 ? <p className="border-t px-5 py-3 text-sm text-muted-foreground">Showing the 60 that need attention first, of {checked.length}. Every result is saved on its plot and goes into evidence packs.</p> : null}
+        <p className="border-t px-5 py-3 text-xs text-muted-foreground">An input to due diligence, not a certificate. “More info needed” goes to a person; nothing uncertain is cleared automatically.</p>
       </Panel>
       <Panel eyebrow="Pilot registry" title="EO model evidence" action={<span className="text-xs text-muted-foreground">Advisory only</span>} flush>
         <TableWrap>

@@ -517,15 +517,18 @@ export async function preparePayoutAction(input: z.input<typeof runSchema>): Pro
  * Run the EUDR deforestation check on plots: one plot, or every mapped plot that isn't clear yet (up to 100).
  * The verdict, its indicators and the provider's version are stored as evidence; a person can still override it.
  */
-export async function runSatelliteCheckAction(input: { plotIds?: string[] } = {}): Promise<Result<{ checked: number; clear: number; recheck: number; flagged: number }>> {
+export async function runSatelliteCheckAction(input: { plotIds?: string[]; all?: boolean } = {}): Promise<Result<{ checked: number; clear: number; recheck: number; flagged: number }>> {
   const ctx = await coop(canManageLots);
   if ("error" in ctx) return fail(ctx.error);
   const { checkPlots, whispConfigured } = await import("@/lib/forest/whisp");
   if (!whispConfigured()) return fail("The satellite check isn't connected yet. Add WHISP_API_KEY (free at whisp.openforis.org/register).");
   const where = input.plotIds?.length
     ? and(eq(plot.orgId, ctx.org.id), inArray(plot.id, input.plotIds.slice(0, 100)))
-    : and(eq(plot.orgId, ctx.org.id), sql`${plot.geometryType} <> 'none'`, sql`${plot.checkStatus} <> 'clear'`);
-  const rows = await db.select({ id: plot.id, code: plot.code, lat: plot.lat, lon: plot.lon, polygon: plot.polygon, geometryType: plot.geometryType }).from(plot).where(where).limit(100);
+    : input.all
+      ? and(eq(plot.orgId, ctx.org.id), sql`${plot.geometryType} <> 'none'`)
+      : and(eq(plot.orgId, ctx.org.id), sql`${plot.geometryType} <> 'none'`, sql`${plot.checkStatus} <> 'clear'`);
+  // 500 is Whisp's limit for one synchronous request.
+  const rows = await db.select({ id: plot.id, code: plot.code, lat: plot.lat, lon: plot.lon, polygon: plot.polygon, geometryType: plot.geometryType }).from(plot).where(where).limit(500);
   const located = rows.filter((r) => r.geometryType !== "none");
   if (!located.length) return fail(rows.length ? "Map the plot first: a check needs its location." : "Every mapped plot is already clear.");
   let results;

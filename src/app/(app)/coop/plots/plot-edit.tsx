@@ -14,6 +14,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { analyzePlotPolygonAction, updatePlotAction } from "@/lib/actions/coop";
 import { EO_EVIDENCE_NOTE, type EoEvidence } from "@/lib/eo/evidence";
 import type { EoAnalysis, PolygonPoint } from "@/lib/eo/analysis";
+import type { CheckEvidence } from "@/db/schema/domain";
 import { SatelliteCheckButton } from "./satellite-check";
 
 type P = { id: string; code: string; lat: number | null; lon: number | null; areaHa: number; geometryType: string; polygon?: [number, number][] | null; checkStatus: "clear" | "recheck" | "flagged" | "unchecked" };
@@ -40,7 +41,7 @@ function centre(points: PolygonPoint[]) {
   return { lat, lon };
 }
 
-export function PlotEditButton({ plot, evidence, satelliteReady = false }: { plot: P; evidence?: EoEvidence | null; satelliteReady?: boolean }) {
+export function PlotEditButton({ plot, evidence, satellite, satelliteReady = false }: { plot: P; evidence?: EoEvidence | null; satellite?: CheckEvidence | null; satelliteReady?: boolean }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState<P["checkStatus"]>(plot.checkStatus === "unchecked" ? "clear" : plot.checkStatus);
@@ -179,6 +180,18 @@ export function PlotEditButton({ plot, evidence, satelliteReady = false }: { plo
               <p className="mt-1 text-muted-foreground">Forest loss after 2020 {analysis.deforestationAfter2020 ? `detected (${analysis.lossYear ?? "year unknown"})` : "not detected"} · JRC 2020 {analysis.gfc2020Available ? "read" : "no pixel"}</p>
               <p className="mt-1 font-mono text-[11px] text-faint">{analysis.geometrySha256.slice(0, 16)}</p>
               <p className="mt-2 text-faint">{analysis.note}</p>
+            </div>
+          ) : null}
+          {satellite ? (
+            <div className="mb-5 rounded-lg border bg-muted/40 p-3 text-xs">
+              <div className="flex items-center justify-between gap-2">
+                <p className="font-semibold">Satellite check · Whisp (FAO)</p>
+                {satellite.risk === "low" ? <Status tone="ok" plain>Low risk</Status> : satellite.risk === "high" ? <Status tone="err" plain>High risk</Status> : <Status tone="warn" plain>More info needed</Status>}
+              </div>
+              <p className="mt-1 text-muted-foreground">Forest loss after 31 Dec 2020: {satellite.disturbanceAfter2020 == null ? "not reported" : satellite.disturbanceAfter2020 ? "detected" : "none detected"}</p>
+              <p className="mt-1 text-muted-foreground">Tree cover in the EU 2020 forest map: {satellite.forest2020Ha == null ? "–" : `${satellite.forest2020Ha.toFixed(2)} ha`} of {plot.areaHa} ha</p>
+              <p className="mt-1 text-muted-foreground">Checked {satellite.checkedAt.slice(0, 10)} · {satellite.providerVersion}</p>
+              <p className="mt-2 text-faint">Saved with the plot and included in evidence packs. A person decides when the result isn&apos;t low risk.</p>
             </div>
           ) : null}
           {evidence ? (
