@@ -6,6 +6,7 @@ import { MapLegend, PlotMap } from "@/components/app/plot-map";
 import { PageSkeleton } from "@/components/app/skeletons";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { plotsForMap } from "@/lib/data/coop";
+import { EO_EVIDENCE, EO_EVIDENCE_NOTE, eoEvidenceForPlot } from "@/lib/eo/evidence";
 import { day } from "@/lib/format";
 import { canManageLots } from "@/lib/roles";
 import { requireOrg } from "@/lib/session";
@@ -75,13 +76,40 @@ async function Plots() {
                     {day(r.plot.checkedOn)}
                     {r.plot.checkEvidence ? <span className="block text-xs">Satellite · risk {r.plot.checkEvidence.risk.replaceAll("_", " ")}</span> : r.plot.checkedOn ? <span className="block text-xs">Recorded by hand</span> : null}
                   </TableCell>
-                  <TableCell className="pr-5 text-right">{manager ? <PlotEditButton plot={{ id: r.plot.id, code: r.plot.code, lat: r.plot.lat, lon: r.plot.lon, areaHa: r.plot.areaHa, geometryType: r.plot.geometryType, checkStatus: r.plot.checkStatus }} satelliteReady={satelliteReady} /> : null}</TableCell>
+                  <TableCell className="pr-5 text-right">{manager ? <PlotEditButton plot={{ id: r.plot.id, code: r.plot.code, lat: r.plot.lat, lon: r.plot.lon, areaHa: r.plot.areaHa, geometryType: r.plot.geometryType, polygon: r.plot.polygon, checkStatus: r.plot.checkStatus }} evidence={eoEvidenceForPlot(r.plot.code)} satelliteReady={satelliteReady} /> : null}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
           </Table>
         </TableWrap>
         {!attention.length ? <p className="px-5 py-10 text-center text-sm text-muted-foreground">✓ Every plot is mapped and clear.</p> : null}
+      </Panel>
+      <Panel eyebrow="Pilot registry" title="EO model evidence" action={<span className="text-xs text-muted-foreground">Advisory only</span>} flush>
+        <TableWrap>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="pl-5">Plot code</TableHead>
+                <TableHead>Dataset</TableHead>
+                <TableHead className="text-right">Coffee 2024</TableHead>
+                <TableHead>Forest loss after 2020</TableHead>
+                <TableHead className="pr-5">Geometry</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {EO_EVIDENCE.slice(0, 8).map((e) => (
+                <TableRow key={`${e.plotCode}:${e.sourceDataset}:${e.observedAt}`}>
+                  <TableCell className="pl-5"><Id>{e.plotCode}</Id></TableCell>
+                  <TableCell className="text-muted-foreground">{e.sourceDataset}</TableCell>
+                  <TableCell className="text-right tabular">{e.coffeeProb2024.toFixed(3)}</TableCell>
+                  <TableCell>{e.deforestationAfter2020 ? <Status tone="warn" plain>Detected</Status> : <Status tone="ok" plain>Not detected</Status>}</TableCell>
+                  <TableCell className="pr-5 font-mono text-xs text-faint">{e.geometrySha256.slice(0, 10)}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </TableWrap>
+        <p className="border-t px-5 py-3 text-xs text-faint">{EO_EVIDENCE_NOTE} Pilot rows are not linked to member plots until imported and reviewed. {EO_EVIDENCE.length} rows in the registry.</p>
       </Panel>
     </div>
   );

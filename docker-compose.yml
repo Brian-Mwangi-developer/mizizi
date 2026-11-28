@@ -1,23 +1,143 @@
-# Local Postgres for Mizizi. Started by `pnpm setup:local` (or `pnpm db:up`).
-# Credentials come from .env.local, which scripts/setup-env.mjs generates.
+# Mizizi — Dokploy Deployment
+# Every value comes from Dokploy's Environment tab (bare var names below) or,
+# for local testing of this file, from a .env next to it — nothing sensitive is
+# hardcoded here. See .env.example for the full list of settings and their
+# defaults. For local development without Dokploy, use docker-compose.dev.yml
+# instead (bridge network, local Postgres port, no app/SMS images).
+#
+# Cloud stack — Next.js web + SMS worker + PostgreSQL:
+#   mizizi-web  → public app and verification pages — port 3000
+#   mizizi-sms  → Africa's Talking SMS worker — port 4010
+#   mizizi-db   → PostgreSQL 17
+#
+# Service names are prefixed mizizi- — dokploy-network is shared across every
+# app on this server, and Compose registers each service's own name as a DNS
+# alias on any network it joins. Bare names like "web" or "db" are common and
+# can silently resolve to another app's container.
+#
+# The web container applies committed Drizzle migrations on boot, and can seed
+# a demo season only when AUTO_SEED=true. Do not use `drizzle-kit push` in
+# production. Run one web replica so migrations do not race.
+#
+# Runtime DATABASE_URL is built from POSTGRES_* by scripts/docker-start.mjs and
+# src/server/docker-entrypoint.sh. Do not set DATABASE_URL in Dokploy.
+#
+# Configure Domains in Dokploy's UI (service name + container port):
+#   app.example.com  → service mizizi-web , port 3000
+#   sms.example.com  → service mizizi-sms , port 4010
+# Traefik labels are managed by Dokploy — do not add them here.
+#
+# NEXT_PUBLIC_APP_URL is baked into the browser bundle at build time. Set it
+# in Dokploy before building or the QR codes will encode http://localhost:3000.
+#
+# EO analysis in this image uses the visible demo fallback. Live Earth Engine
+# signals require a separate Python-enabled image and are not enabled here.
+
 services:
-  db:
-    image: postgres:17.6-alpine
-    container_name: mizizi-db
-    restart: unless-stopped
+  mizizi-web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
+    image: mizizi-web
+    restart: always
+    expose:
+      - "3000"
     environment:
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: ${POSTGRES_DB}
-    ports:
-      - "${POSTGRES_PORT:-5442}:5432"
-    volumes:
-      - mizizi-pgdata:/var/lib/postgresql/data
+      - POSTGRES_USER=${POSTGRES_USER:-mizizi}
+      - POSTGRES_DB=${POSTGRES_DB:-mizizi}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in Dokploy Environment tab (non-empty).}
+      - POSTGRES_HOST=mizizi-db
+      - POSTGRES_PORT=5432
+
+      - BETTER_AUTH_SECRET
+      - BETTER_AUTH_URL
+      - NEXT_PUBLIC_APP_URL
+
+      # Optional first-boot seed. Keep false for real data.
+      - AUTO_SEED=${AUTO_SEED:-false}
+      - SEED_PASSWORD=${SEED_PASSWORD:-Mizizi.Demo.2026}
+      - SEED_DEMO_PHONE
+
+      - NODE_ENV=production
+      - PORT=3000
+      - HOSTNAME=0.0.0.0
+      - NEXT_TELEMETRY_DISABLED=1
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
-      interval: 2s
-      timeout: 3s
-      retries: 30
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    networks:
+      - dokploy-network
+    depends_on:
+      mizizi-db:
+        condition: service_healthy
+
+  mizizi-sms:
+    build:
+      context: .
+      dockerfile: src/server/Dockerfile
+    image: mizizi-sms
+    restart: always
+    expose:
+      - "4010"
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER:-mizizi}
+      - POSTGRES_DB=${POSTGRES_DB:-mizizi}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in Dokploy Environment tab (non-empty).}
+      - POSTGRES_HOST=mizizi-db
+      - POSTGRES_PORT=5432
+
+      - PORT=4010
+      - SERVER_TOKEN
+
+      # Africa's Talking. dry-run needs no credentials; demo needs an allowlist.
+      - AT_USERNAME=${AT_USERNAME:-sandbox}
+      - AT_API_KEY
+      - AT_SENDER_ID
+      - AT_SMS_API
+      - SMS_MODE=${SMS_MODE:-dry-run}
+      - SMS_ALLOWLIST=${SMS_ALLOWLIST:-}
+      - SMS_POLL_INTERVAL_MS=${SMS_POLL_INTERVAL_MS:-15000}
+      - SMS_MAX_ATTEMPTS=${SMS_MAX_ATTEMPTS:-3}
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:4010/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    networks:
+      - dokploy-network
+    depends_on:
+      mizizi-db:
+        condition: service_healthy
+      mizizi-web:
+        condition: service_healthy
+
+  mizizi-db:
+    image: postgres:17.6-alpine
+    restart: always
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER:-mizizi}
+      - POSTGRES_DB=${POSTGRES_DB:-mizizi}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in Dokploy Environment tab (non-empty).}
+    volumes:
+      - mizizi_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-mizizi} -d ${POSTGRES_DB:-mizizi}"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 30s
+    networks:
+      - dokploy-network
 
 volumes:
-  mizizi-pgdata:
+  mizizi_postgres_data:
+
+networks:
+  dokploy-network:
+    external: true

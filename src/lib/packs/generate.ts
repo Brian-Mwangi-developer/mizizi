@@ -2,16 +2,20 @@ import { randomBytes } from "node:crypto";
 import { and, eq } from "drizzle-orm";
 import type { DB } from "@/db";
 import { accessLog, evidencePack, packFile } from "@/db/schema";
-import { buildGeojson, buildManifest, buildMassBalanceCsv, buildSuppliersCsv, sha256 } from "./build";
+import { batchQrPng, renderBatchLabelPdf } from "./batch-label";
+import { buildEoEvidenceCsv, buildGeojson, buildManifest, buildMassBalanceCsv, buildSuppliersCsv, sha256 } from "./build";
 import { loadPackData } from "./load";
 import { renderCertificatePdf, renderEvidencePdf } from "./pdf";
 
 export const PACK_FILES = [
   { name: "evidence_summary.pdf", mime: "application/pdf", label: "Evidence report", note: "5 pages, human-readable" },
   { name: "certificate.pdf", mime: "application/pdf", label: "Traceability certificate", note: "1 page, attach to shipping documents" },
+  { name: "batch_labels.pdf", mime: "application/pdf", label: "Batch QR labels", note: "40 × 50 mm, one label per graded lot" },
+  { name: "batch_qr.png", mime: "image/png", label: "Batch QR image", note: "Scannable verification code for sticker artwork" },
   { name: "plots.geojson", mime: "application/geo+json", label: "Plot geolocation", note: "Upload to the DDS in TRACES" },
   { name: "suppliers.csv", mime: "text/csv", label: "Supply chain", note: "Every actor, with licences" },
   { name: "mass_balance.csv", mime: "text/csv", label: "Mass balance", note: "Every pool and split, in kg" },
+  { name: "eo_evidence.csv", mime: "text/csv", label: "EO model evidence", note: "Advisory signals, not a compliance decision" },
   { name: "manifest.json", mime: "application/json", label: "Manifest", note: "SHA-256 of every file" },
 ] as const;
 
@@ -39,13 +43,17 @@ export async function generatePack(db: DB, packId: string, opts: { signerId: str
     .where(eq(evidencePack.id, packId));
 
   const data = await loadPackData(db, packId, opts.appUrl);
-  const [pdf, cert] = await Promise.all([renderEvidencePdf(data), renderCertificatePdf(data)]);
+  const [pdf, cert, batchQr] = await Promise.all([renderEvidencePdf(data), renderCertificatePdf(data), batchQrPng(data)]);
+  const batchLabels = await renderBatchLabelPdf(data, batchQr);
   const bodies: Record<string, Buffer> = {
     "evidence_summary.pdf": pdf,
     "certificate.pdf": cert,
+    "batch_labels.pdf": batchLabels,
+    "batch_qr.png": batchQr,
     "plots.geojson": Buffer.from(buildGeojson(data)),
     "suppliers.csv": Buffer.from(buildSuppliersCsv(data)),
     "mass_balance.csv": Buffer.from(buildMassBalanceCsv(data)),
+    "eo_evidence.csv": Buffer.from(buildEoEvidenceCsv(data)),
   };
   const listed = Object.entries(bodies).map(([name, b]) => ({ name, sha256: sha256(b), size: b.length }));
   bodies["manifest.json"] = Buffer.from(buildManifest(data, listed));

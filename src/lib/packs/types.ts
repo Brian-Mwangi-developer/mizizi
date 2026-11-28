@@ -1,3 +1,4 @@
+import type { EoEvidence } from "@/lib/eo/evidence";
 import type { CheckResult } from "@/lib/lineage";
 
 export type PackLot = {
@@ -63,5 +64,6 @@ export type PackData = {
   lots: PackLot[];
   plots: PackPlot[];
   edges: MassEdge[];
+  eoEvidence: EoEvidence[];
   totals: { kg: number; plots: number; farmers: number; points: number; polygons: number; clear: number; consented: number; productionFrom: string; productionTo: string };
 };

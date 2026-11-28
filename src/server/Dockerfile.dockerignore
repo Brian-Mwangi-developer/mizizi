@@ -4,3 +4,4 @@
 !src/server/tsconfig.json
 !src/server/tsconfig.build.json
 !src/server/src/**
+!src/server/docker-entrypoint.sh

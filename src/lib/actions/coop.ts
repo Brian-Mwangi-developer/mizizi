@@ -1,6 +1,7 @@
 "use server";
 
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
+import { analyzePolygon, encodeAnalysis, normalizePolygon, type EoAnalysis } from "@/lib/eo/analysis";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/db";
@@ -269,6 +270,47 @@ export async function updatePlotAction(input: z.input<typeof plotSchema>): Promi
   await db.insert(accessLog).values({ coopOrgId: ctx.org.id, actorName: `${ctx.user.name} (co-op)`, action: "Updated plot location and check", subject: pl.code, farmerCount: 1, basis: "own_record" });
   revalidatePath("/coop", "layout");
   return { ok: true };
+}
+
+const analyzeSchema = z.object({
+  plotId: z.string(),
+  areaHa: z.coerce.number().positive("Enter the plot area before running the analysis").max(500),
+  polygon: z.array(z.tuple([z.coerce.number(), z.coerce.number()])).min(3, "Add at least three corners"),
+});
+
+/** Save a plot polygon and run an advisory EO analysis. The reviewer still decides the EUDR check. */
+export async function analyzePlotPolygonAction(input: z.input<typeof analyzeSchema>): Promise<Result<{ analysis: EoAnalysis }>> {
+  const ctx = await coop(canManageLots);
+  if ("error" in ctx) return fail(ctx.error);
+  const p = analyzeSchema.safeParse(input);
+  if (!p.success) return fail(p.error.issues[0].message);
+  const [pl] = await db.select().from(plot).where(and(eq(plot.id, p.data.plotId), eq(plot.orgId, ctx.org.id)));
+  if (!pl) return fail("Plot not found.");
+  let polygon: [number, number][];
+  try {
+    polygon = normalizePolygon(p.data.polygon);
+  } catch (error) {
+    return fail(error instanceof Error ? error.message : "Check the polygon corners.");
+  }
+  const analysis = await analyzePolygon({ plotCode: pl.code, areaHa: p.data.areaHa, polygon });
+  const vertices = polygon.slice(0, -1);
+  const lat = Math.round((vertices.reduce((s, v) => s + v[1], 0) / vertices.length) * 1e6) / 1e6;
+  const lon = Math.round((vertices.reduce((s, v) => s + v[0], 0) / vertices.length) * 1e6) / 1e6;
+  await db
+    .update(plot)
+    .set({
+      lat,
+      lon,
+      polygon,
+      geometryType: "polygon",
+      checkSource: encodeAnalysis(analysis),
+      checkedOn: analysis.observedAt,
+      mappedBy: pl.mappedBy ?? `${ctx.user.name} · polygon`,
+    })
+    .where(eq(plot.id, pl.id));
+  await db.insert(accessLog).values({ coopOrgId: ctx.org.id, actorName: `${ctx.user.name} (co-op)`, action: "Ran advisory EO analysis on plot polygon", subject: pl.code, farmerCount: 1, basis: "own_record" });
+  revalidatePath("/coop", "layout");
+  return { ok: true, analysis };
 }
 
 export async function setConsentAction(input: { farmerId: string; plotSharing: boolean }): Promise<Result> {

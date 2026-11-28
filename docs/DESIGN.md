@@ -124,7 +124,7 @@ The system produces the evidence; the EU operator files the DDS in TRACES. Miziz
 
 ### Trust: certificate and QR verification
 
-The exporter attaches a one-page certificate to its shipping documents. Anyone can scan the QR code on the certificate, or on any page of the report, to open the live record. They'll see one of three results:
+The exporter attaches a one-page certificate to its shipping documents and prints 40 × 50 mm stickers for the coffee batches, either from the **Print 40×50 labels** button on a signed pack or from `batch_labels.pdf`. Each label carries one graded lot code and the same QR as the certificate. Anyone can scan that sticker, the certificate, or any page of the report to open the live record. They'll see one of three results:
 
 | Result | Meaning |
 |---|---|

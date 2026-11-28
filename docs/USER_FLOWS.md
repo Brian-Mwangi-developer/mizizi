@@ -314,13 +314,17 @@ The seeded run **PR-0112** (lot P-26-117) already has 2 of 3 approvals.
       |---|---|
       | `evidence_summary.pdf` | 5 pages |
       | `certificate.pdf` | 1 page |
+      | `batch_labels.pdf` | 40 × 50 mm QR label per graded lot |
+      | `batch_qr.png` | Scannable QR image for sticker artwork |
       | `plots.geojson` | |
       | `suppliers.csv` | |
       | `mass_balance.csv` | |
+      | `eo_evidence.csv` | |
       | `manifest.json` | |
 
     - **Download all (.zip)**.
-    - **Scan to verify**: the QR, the code, the certificate `MZ-CERT-…`, and **Open verification page**.
+    - **Scan to verify**: the QR, the code, the certificate `MZ-CERT-…`, and **Open verification page**. Click **Print 40×50 labels** and choose the USB X Printer in the dialog (install its driver first; the web app prints through the operating system rather than talking to USB directly), with paper 40 × 50 mm, scale 100% and margins none;
+ stick one label per batch. `batch_labels.pdf` contains the same exact-size labels for another computer. Scanning any label opens the verification page and shows every lot in the pack. Set `NEXT_PUBLIC_APP_URL` to the public origin before signing, or the QR will encode `http://localhost:3000`.
     - **Share with the EU operator**: a share link `/p/<token>` with **Copy link**, and **DDS reference: Not reported yet**.
 12. Click a file. It downloads; it doesn't open a page.
 
@@ -353,7 +357,8 @@ The seeded run **PR-0112** (lot P-26-117) already has 2 of 3 approvals.
    - ✓ **"Shared by Kahawa Export Ltd"**.
    - ✓ The heading "Green coffee · 1,000 kg · 1 lot · Kenya".
    - ✓ Stat cards: plots (points and polygons), production window, deforestation checks N/N, and HS code 0901 11.
-   - ✓ The map, the six files with download buttons, and **Download all (.zip)**.
+    - ✓ The map, the eight files with download buttons, and **Download all (.zip)**.
+
 3. Download a file. ✓ The download is logged, and the cooperative sees it in its access log.
 4. Under **Report your DDS reference**, enter e.g. `26NLUSA8KX2Q4T` and click **Send**.
 5. ✓ A toast says **"Thank you. The exporter and cooperatives can now see the DDS is filed."**
